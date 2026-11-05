@@ -14,7 +14,7 @@ import java.util.*;
  * (uk.gov.nationalarchives.droid.core.signature.droid6.SubSequence / ByteSequence,
  * fetched from github.com/digital-preservation/droid, develop branch).
  *
- * GAPS IMPLEMENTED (relative to the earlier anchor-only Aho-Corasick prototypes):
+ * GAPS IMPLEMENTED:
  *   1. Wildcard fragment verification ([xx:yy] ranges, [!xx] single-byte negation,
  *      and [!xxxxxx...] multi-byte negation inside RightFragment/LeftFragment).
  *   2. Endianness: INVESTIGATED, found to be a no-op in the working interpretation -
@@ -53,8 +53,8 @@ import java.util.*;
  * 1795 bytes of true EOF, allowing room for a trailing ID3v1/APEv2 tag or similar".
  *
  * Concretely, from the real source (backward/EOF-search branch):
- *   if ((furthestFragmentPos) <= (referencePos - minSeqOffset)) {
- *       invalid = nearestFragmentPos < (referencePos - maxSeqOffset) && recheck(...);
+ *   if ((furthestFragmentPos) &lt;= (referencePos - minSeqOffset)) {
+ *       invalid = nearestFragmentPos &lt; (referencePos - maxSeqOffset) &amp;&amp; recheck(...);
  *   }
  * i.e. the LAST (nearest-to-reference) fragment's position must fall within
  * [referencePos - maxSeqOffset, referencePos - minSeqOffset].
@@ -144,7 +144,7 @@ public class DroidSignatureVerifier {
          * Bitmask matching - "[&XX]" / "[!&XX]" syntax, confirmed against DROID's
          * own real syntax documentation (github.com/digital-preservation/droid,
          * "Signature syntax.md"), found via two real signatures (1487 and 3426 in
-         * the V124 signature file) that this class was previously unable to parse
+         * the PRONOM signature file) that this class was previously unable to parse
          * at all - the parser had no concept of "&" inside brackets and threw a
          * NumberFormatException trying to read it as a hex digit.
          *
@@ -610,6 +610,14 @@ public class DroidSignatureVerifier {
         List<PatternElement> anchor;
         int minSeqOffset;
         int maxSeqOffset; // -1 means "attribute absent" = unbounded
+        /** See computeAnchorReach(); set once after parsing. */
+        long anchorReach;
+        /**
+         * See computeAnchorScanLimit(); set once after parsing. The furthest the anchor of this sub-sequence can start
+         * from the reference point (BOF: after it; EOF: before it) and still satisfy the sub-sequence's own
+         * SubSeqMaxOffset, so the anchor search never has to look further. -1 = no such limit (SubSeqMaxOffset absent).
+         */
+        long anchorScanLimit = -1;
         final List<Fragment> leftFragments = new ArrayList<>();
         final List<Fragment> rightFragments = new ArrayList<>();
 
@@ -650,6 +658,17 @@ public class DroidSignatureVerifier {
     static final class InternalSignatureDef {
         final int id;
         final List<ByteSequenceDef> byteSequences = new ArrayList<>();
+        /**
+         * The same byte sequences, cheapest first - see computeSequenceCost(); set once after parsing. A signature
+         * matches only when ALL its byte sequences match, so the order in which they are tried does not change the
+         * result, only how soon a file that does not match is rejected.
+         */
+        ByteSequenceDef[] byteSequencesCheapestFirst;
+        /**
+         * See computeFirstByteGate(); set once after parsing. The value byte 0 of a file must have for this signature
+         * to be able to match at all, or -1 when the signature has no such requirement.
+         */
+        int firstByteGate = -1;
         InternalSignatureDef(int id) { this.id = id; }
     }
 
@@ -860,8 +879,29 @@ public class DroidSignatureVerifier {
      * ID3v2-tag case that motivated this rewrite (real tags seen so far: ~2.5KB and
      * ~259KB), small enough to keep a full signature scan of a large file
      * from effectively hanging on every non-matching signature.
+     *
+     * This is a MINIMUM, not an absolute limit: a byte sequence whose own first
+     * SubSeqMaxOffset in the signature file is FINITE and larger than this is
+     * searched as far as that limit allows (see SubSequenceDef.anchorReach and
+     * computeAnchorReach()) - e.g. the JPEG end marker up to 131,072 bytes from
+     * the end, the ZIP end record up to 65,531, an ISO 9660 descriptor from byte
+     * 32,700. In the experimental signature file that is 103 of 2,690 byte sequences,
+     * so the cost is negligible. The window is also never searched beyond the sequence's own
+     * limit (see computeAnchorScanLimit()), so a sequence that can only match near the start or
+     * end of a file does not scan the shared window; only byte sequences with NO limit at all (98 of them,
+     * e.g. variable-position XMP markers) are held to this cap alone - those are
+     * what would make a blanket increase of the cap several times slower on
+     * large files.
+     *
+     * <p>Why 150,000: in a test of 46,355 real files, 272 are detected better (a more specific or
+     * an additional format) with a large window than with 3,000 bytes, and the largest distance
+     * any of them needs is 145,408 bytes. The window is cheap now: a sequence with no limit is only searched after the
+     * cheaper byte sequences of its signature matched (see computeSequenceCost()), and most
+     * signatures are not tried at all on a file whose first byte rules them out (see
+     * computeFirstByteGate()). Measured on 478 sample files, the time per file was the same at
+     * 3,000, 35,000, 150,000 and 2,000,000.
      */
-    static int MAX_ANCHOR_SEARCH_DISTANCE = 3000;
+    static int MAX_ANCHOR_SEARCH_DISTANCE = 150000;
 
     /**
      * Gates the per-file diagnostic console output in detect(File)/
@@ -904,6 +944,54 @@ public class DroidSignatureVerifier {
      *  see the parameterized overload below for why an explicit-parameter
      *  version also exists (thread-safe targeted re-scanning at a different
      *  distance, without touching shared mutable state at all). */
+    /**
+     * PERFORMANCE: the BMH skip loop of the forward anchor search on a plain array. Returns the first position p, from
+     * `from` up to and including `last`, where the last element of the anchor matches array[p] (that position is the
+     * anchor's last byte, so the anchor would start lastPos before it), or -1 if there is none. Positions are moved
+     * forward by the shift of the byte found, exactly as the generic loop in matchFixedSubSequence() does; the caller
+     * guarantees that last is a valid index of the array. A literal last element - nearly all anchors - is compared
+     * inline instead of through PatternElement.matchesByteValue().
+     */
+    private static int skipForward(byte[] array, int from, int last, PatternElement lastElement, int[] shifts) {
+        int p = from;
+        if (lastElement.kind == Kind.LITERAL) {
+            int literal = lastElement.a;
+            while (p <= last) {
+                int b = array[p] & 0xFF;
+                if (b == literal) return p;
+                p += shifts[b];
+            }
+            return -1;
+        }
+        while (p <= last) {
+            int b = array[p] & 0xFF;
+            if (lastElement.matchesByteValue(b)) return p;
+            p += shifts[b];
+        }
+        return -1;
+    }
+
+    /** Backward counterpart of skipForward(): the first position p, from `from` down to and including `first`, where
+     *  the first element of the anchor matches array[p], or -1. */
+    private static int skipBackward(byte[] array, int from, int first, PatternElement firstElement, int[] shifts) {
+        int p = from;
+        if (firstElement.kind == Kind.LITERAL) {
+            int literal = firstElement.a;
+            while (p >= first) {
+                int b = array[p] & 0xFF;
+                if (b == literal) return p;
+                p -= shifts[b];
+            }
+            return -1;
+        }
+        while (p >= first) {
+            int b = array[p] & 0xFF;
+            if (firstElement.matchesByteValue(b)) return p;
+            p -= shifts[b];
+        }
+        return -1;
+    }
+
     static long matchFixedSubSequence(FileRegion region, SubSequenceDef sub, long referencePosition, boolean searchBackward) {
         return matchFixedSubSequence(region, sub, referencePosition, searchBackward, MAX_ANCHOR_SEARCH_DISTANCE);
     }
@@ -913,21 +1001,12 @@ public class DroidSignatureVerifier {
      * an explicit parameter instead of reading the shared static
      * MAX_ANCHOR_SEARCH_DISTANCE field directly.
      *
-     * WHY THIS EXISTS: a production case needed re-scanning specific
-     * signatures at a LARGER distance than the fast default (3000) when the
-     * fast scan finds nothing - e.g. certain JPEGs need up to ~65536 to reach
-     * their EOF trailer (see MAX_ANCHOR_SEARCH_DISTANCE's own javadoc). The
-     * naive way to do this would be to temporarily mutate the static field,
-     * scan, then restore it - but MAX_ANCHOR_SEARCH_DISTANCE is shared across
-     * every thread, and a production pipeline processing WARC records with
-     * many concurrent threads (48, in the motivating case) can't safely
-     * mutate shared state like that without synchronizing the ENTIRE detect()
-     * call for every thread, all the time, just to guard a rare special case -
-     * a real, avoidable bottleneck at that scale. Threading the distance
-     * through as a parameter instead means each thread's own call stack holds
-     * its own value - nothing shared, nothing to synchronize, and the normal
-     * fast path (using the 4-argument overload, unaffected) stays fully
-     * parallel with zero contention.
+     * The distance is a minimum (see MAX_ANCHOR_SEARCH_DISTANCE): the caller of
+     * matchByteSequence() raises it for a sequence whose own offset limit is larger.
+     * Taking it as a parameter rather than mutating the shared static field means
+     * a caller (or a test) can use a different minimum without affecting any other
+     * thread - the pipeline runs many concurrent detect() calls (48 in production),
+     * so shared mutable state here would need synchronization on every call.
      */
     static long matchFixedSubSequence(FileRegion region, SubSequenceDef sub, long referencePosition, boolean searchBackward,
                                        long maxAnchorSearchDistance) {
@@ -940,8 +1019,11 @@ public class DroidSignatureVerifier {
             // EOF-anchored: try anchor candidates starting close to the reference
             // point and moving further back (away from EOF) until the RIGHT fragment
             // chain's end satisfies [referencePosition-maxOffset, referencePosition-minOffset].
-            long candidate = referencePosition - anchorLen; // closest possible to reference point
+            // The anchor is at or before the end of its chain, which must end at least minOffset from the end of the
+            // file, so no candidate closer to the end than that can succeed: start at the closest one that can.
+            long candidate = referencePosition - anchorLen - Math.max(minOffset, 0);
             long floor = Math.max(0, referencePosition - maxAnchorSearchDistance);
+            if (sub.anchorScanLimit >= 0) floor = Math.max(floor, referencePosition - sub.anchorScanLimit);
             int[] shifts = sub.anchorBackwardShifts;
 
             // PERFORMANCE: BMH-accelerated candidate search (see
@@ -957,6 +1039,33 @@ public class DroidSignatureVerifier {
             // distance rather than falling back to a single step - exactly
             // mirroring byteseek's own real search algorithm (see
             // computeForwardShifts()'s javadoc), which does the same thing.
+            // PERFORMANCE: when the whole file is in the head array (the normal case; only a file too large for
+            // that has a tail window and a gap) the skip loop and the anchor comparison work on the plain array,
+            // without FileRegion.byteAt()'s range checks. The candidates visited are exactly the same as below.
+            if (shifts != null && region.tail == null && region.head.length == region.length) {
+                byte[] array = region.head;
+                PatternElement firstElement = sub.anchor.get(0);
+                while (candidate >= floor) {
+                    int p = skipBackward(array, (int) candidate, (int) floor, firstElement, shifts);
+                    if (p < 0) return -1;
+                    candidate = p;
+                    if (matchesAt(array, p, sub.anchor)) {
+                        long afterAnchor = candidate + anchorLen;
+                        long chainEnd = verifyRightFragmentChain(region, afterAnchor, sub.groupedRightFragments);
+                        if (chainEnd >= 0) {
+                            long distanceFromReference = referencePosition - chainEnd;
+                            if (distanceFromReference >= minOffset && distanceFromReference <= maxOffset) {
+                                long beforeLeft = verifyLeftFragmentChain(region, candidate, sub.groupedLeftFragments);
+                                if (beforeLeft >= 0) {
+                                    return chainEnd;
+                                }
+                            }
+                        }
+                    }
+                    candidate -= shifts[array[p] & 0xFF];
+                }
+                return -1;
+            }
             if (shifts != null) {
                 PatternElement firstElement = sub.anchor.get(0);
                 while (candidate >= floor) {
@@ -1012,12 +1121,44 @@ public class DroidSignatureVerifier {
             // point and moving forward until the LEFT fragment chain's start
             // satisfies [referencePosition+minOffset, referencePosition+maxOffset].
             // (Symmetric to the EOF case above; see real source's forward branch.)
-            long candidate = referencePosition; // closest possible to reference point
+            // The anchor is at or after the start of its chain, which must start at least minOffset from the start of
+            // the file, so no candidate before that can succeed: start at the first one that can.
+            long candidate = referencePosition + Math.max(minOffset, 0);
             long ceiling = Math.min(region.length - anchorLen, referencePosition + maxAnchorSearchDistance);
+            if (sub.anchorScanLimit >= 0) ceiling = Math.min(ceiling, referencePosition + sub.anchorScanLimit);
             int[] shifts = sub.anchorForwardShifts;
 
             // PERFORMANCE: BMH-accelerated, symmetric to the backward branch above,
             // checking the anchor's LAST byte and shifting forward.
+            // PERFORMANCE: plain-array fast path, see the backward branch above.
+            if (shifts != null && region.tail == null && region.head.length == region.length) {
+                byte[] array = region.head;
+                int lastPos = sub.anchor.size() - 1;
+                PatternElement lastElement = sub.anchor.get(lastPos);
+                long lastCheck = ceiling + lastPos; // ceiling <= length - anchorLen, so this is a valid index
+                while (candidate <= ceiling) {
+                    int p = skipForward(array, (int) (candidate + lastPos), (int) lastCheck, lastElement, shifts);
+                    if (p < 0) return -1;
+                    candidate = p - lastPos;
+                    if (matchesAt(array, (int) candidate, sub.anchor)) {
+                        long beforeLeft = verifyLeftFragmentChain(region, candidate, sub.groupedLeftFragments);
+                        if (beforeLeft >= 0) {
+                            // see the generic branch below for why the offset is always checked
+                            long distanceFromReference = beforeLeft - referencePosition;
+                            boolean leftOk = distanceFromReference >= minOffset && distanceFromReference <= maxOffset;
+                            if (leftOk) {
+                                long afterAnchor = candidate + anchorLen;
+                                long chainEnd = verifyRightFragmentChain(region, afterAnchor, sub.groupedRightFragments);
+                                if (chainEnd >= 0) {
+                                    return chainEnd;
+                                }
+                            }
+                        }
+                    }
+                    candidate += shifts[array[p] & 0xFF];
+                }
+                return -1;
+            }
             if (shifts != null) {
                 int lastPos = sub.anchor.size() - 1;
                 PatternElement lastElement = sub.anchor.get(lastPos);
@@ -1111,7 +1252,7 @@ public class DroidSignatureVerifier {
         long cursor = -1;
         for (SubSequenceDef sub : subs) {
             long result = first
-                    ? matchFixedSubSequence(region, sub, referencePosition, backward, maxAnchorSearchDistance)
+                    ? matchFixedSubSequence(region, sub, referencePosition, backward, Math.max(maxAnchorSearchDistance, sub.anchorReach))
                     : matchChainedSubSequence(region, sub, cursor);
             if (result < 0) return false;
             cursor = result;
@@ -1130,7 +1271,7 @@ public class DroidSignatureVerifier {
      *  full rationale (thread-safe targeted re-scanning without shared
      *  mutable state). */
     static boolean matchSignature(FileRegion region, InternalSignatureDef sig, long maxAnchorSearchDistance) {
-        for (ByteSequenceDef bs : sig.byteSequences) {
+        for (ByteSequenceDef bs : sig.byteSequencesCheapestFirst) {
             if (!matchByteSequence(region, bs, maxAnchorSearchDistance)) return false;
         }
         return true;
@@ -1310,6 +1451,104 @@ public class DroidSignatureVerifier {
      * a naive per-signature scaling argument (signature_count x window_size)
      * does not explain on its own.
      */
+    /**
+     * How far from the reference point (start or end of file) the anchor of this sub-sequence may have to be
+     * searched for, when its own SubSeqMaxOffset allows more than MAX_ANCHOR_SEARCH_DISTANCE; 0 = no extension.
+     * SubSeqMaxOffset limits where the END of the fragment chain may lie, so the anchor can sit further out by the
+     * length of the chain (anchor plus its fragments' maximum gaps and lengths) - that span is added.
+     * An unbounded SubSeqMaxOffset (-1, e.g. a variable-position XMP string) is deliberately NOT extended: such a
+     * sequence would otherwise be scanned across the whole file; the shared cap remains its only limit.
+     */
+    static long computeAnchorReach(SubSequenceDef sub) {
+        if (sub.anchor == null || sub.maxSeqOffset < 0) return 0;
+        long span = patternLength(sub.anchor);
+        for (Fragment f : sub.rightFragments) span += Math.max(f.maxOffset, 0) + patternLength(f.pattern);
+        for (Fragment f : sub.leftFragments) span += Math.max(f.maxOffset, 0) + patternLength(f.pattern);
+        return (long) sub.maxSeqOffset + span;
+    }
+
+    /**
+     * The furthest the anchor of a sub-sequence can lie from its reference point and still satisfy its own
+     * SubSeqMaxOffset, or -1 when SubSeqMaxOffset is absent (unbounded).
+     * SubSeqMaxOffset limits where the whole fragment chain starts (BOF) or ends (EOF), measured from the reference
+     * point. Going from the anchor to that point passes through the fragments on one side: a fragment lies at most
+     * its MaxOffset plus its own length further out, so the sum over those fragments (all of them, although fragments
+     * at the same Position are alternatives, which only makes the limit a little too large, never too small) is
+     * added. BOF: the left fragments (the right ones lie after the anchor and do not matter); EOF: the right
+     * fragments, plus the length of the anchor itself, because the offset is measured from the end of the chain.
+     * The anchor search stops there instead of at the shared search distance, so a signature that can only
+     * match near the start (or end) of a file no longer scans the whole shared window.
+     */
+    static long computeAnchorScanLimit(SubSequenceDef sub, boolean backward) {
+        if (sub.anchor == null || sub.maxSeqOffset < 0) return -1;
+        long span = 0;
+        if (backward) {
+            span = patternLength(sub.anchor);
+            for (Fragment f : sub.rightFragments) span += Math.max(f.maxOffset, 0) + patternLength(f.pattern);
+        } else {
+            for (Fragment f : sub.leftFragments) span += Math.max(f.maxOffset, 0) + patternLength(f.pattern);
+        }
+        return (long) sub.maxSeqOffset + span;
+    }
+
+    /**
+     * An estimate of how many bytes it costs to try a byte sequence on a file, used only to decide the order in which
+     * the byte sequences of one signature are tried. A signature matches only when ALL of its byte sequences match, so
+     * the order does not change the result, only how soon a file that does not match is rejected.
+     *
+     * <p>Only the FIRST sub-sequence counts: it is the one that is always searched, from the start or the end of the
+     * file, for at most its anchorScanLimit bytes (see computeAnchorScanLimit()), or, when it has no limit of its own,
+     * across the shared window (MAX_ANCHOR_SEARCH_DISTANCE, as it is when the signature file is loaded). The chained
+     * sub-sequences are searched only after the first one has been found, which for most files never happens, so they
+     * are deliberately not counted: a JPEG-like sequence whose first sub-sequence is a 3-byte marker at offset 0 is a
+     * cheap test even though its last sub-sequence may be searched to the end of the file.
+     */
+    static long computeSequenceCost(ByteSequenceDef bs) {
+        if (bs.orderedSubSequences.isEmpty()) return 0;
+        SubSequenceDef first = bs.orderedSubSequences.get(0);
+        if (first.anchor == null) return 0; // rejected at once, see matchFixedSubSequence()
+        return (first.anchorScanLimit < 0) ? MAX_ANCHOR_SEARCH_DISTANCE : first.anchorScanLimit;
+    }
+
+    /**
+     * The value that the first byte of a file must have for the signature to match, or -1 if there is no such
+     * requirement. A signature matches only when all its byte sequences match, so one sequence that cannot match is
+     * enough to rule the signature out. A sequence counted from the start of the file whose first sub-sequence has
+     * an anchor scan limit of 0 (see computeAnchorScanLimit()) can only match with its anchor placed at offset 0
+     * exactly - there is no other position that matchFixedSubSequence() tries - so when the first element of that
+     * anchor is a literal byte, byte 0 of the file must be that byte. The same holds for a first sub-sequence with
+     * left fragments and SubSeqMaxOffset 0, see below. Most of the signatures of the PRONOM file have such a
+     * sequence, and detectFromRegion() uses this to skip them for most files without running them (see
+     * signaturesByFirstByte).
+     */
+    static int computeFirstByteGate(InternalSignatureDef sig) {
+        for (ByteSequenceDef bs : sig.byteSequences) {
+            if (bs.reference == Reference.EOF || bs.orderedSubSequences.isEmpty()) continue;
+            SubSequenceDef first = bs.orderedSubSequences.get(0);
+            if (first.anchor == null || first.anchor.isEmpty()) continue;
+            if (first.anchorScanLimit == 0) {
+                PatternElement firstElement = first.anchor.get(0);
+                if (firstElement.kind == Kind.LITERAL) return firstElement.a;
+            } else if (first.maxSeqOffset == 0 && !first.groupedLeftFragments.isEmpty()) {
+                // With left fragments the chain starts at the outermost one (the last group), and SubSeqMaxOffset 0
+                // means that chain has to start at offset 0 of the file, so one of the alternatives of that last
+                // group matches there. When all of them begin with the same literal byte, that is byte 0 of the file
+                // (e.g. the "MZ" that the PE executable signatures put before a "PE" anchor lying anywhere up to
+                // 128,500 bytes further in).
+                List<Fragment> outermost = first.groupedLeftFragments.get(first.groupedLeftFragments.size() - 1);
+                int common = -1;
+                boolean same = true;
+                for (Fragment f : outermost) {
+                    PatternElement e = f.pattern.isEmpty() ? null : f.pattern.get(0);
+                    if (e == null || e.kind != Kind.LITERAL || (common >= 0 && e.a != common)) { same = false; break; }
+                    common = e.a;
+                }
+                if (same && common >= 0) return common;
+            }
+        }
+        return -1;
+    }
+
     static void precomputeOrdering(List<InternalSignatureDef> signatures) {
         for (InternalSignatureDef sig : signatures) {
             for (ByteSequenceDef bs : sig.byteSequences) {
@@ -1319,6 +1558,8 @@ public class DroidSignatureVerifier {
                 bs.orderedSubSequences = ordered;
 
                 for (SubSequenceDef sub : bs.subSequences) {
+                    sub.anchorReach = computeAnchorReach(sub);
+                    sub.anchorScanLimit = computeAnchorScanLimit(sub, bs.reference == Reference.EOF);
                     sub.groupedRightFragments = groupByPosition(sub.rightFragments);
                     sub.groupedLeftFragments = groupByPosition(sub.leftFragments);
                     if (sub.anchor != null) {
@@ -1329,6 +1570,24 @@ public class DroidSignatureVerifier {
                     for (Fragment f : sub.leftFragments) f.forwardShifts = computeForwardShifts(f.pattern);
                 }
             }
+            // Cheapest byte sequence first (stable: sequences of equal cost keep their order in the file).
+            ByteSequenceDef[] cheapestFirst = sig.byteSequences.toArray(new ByteSequenceDef[0]);
+            long[] cost = new long[cheapestFirst.length];
+            for (int i = 0; i < cheapestFirst.length; i++) cost[i] = computeSequenceCost(cheapestFirst[i]);
+            for (int i = 1; i < cheapestFirst.length; i++) { // insertion sort: stable, and a signature has only a few sequences
+                ByteSequenceDef bs = cheapestFirst[i];
+                long c = cost[i];
+                int j = i - 1;
+                while (j >= 0 && cost[j] > c) {
+                    cheapestFirst[j + 1] = cheapestFirst[j];
+                    cost[j + 1] = cost[j];
+                    j--;
+                }
+                cheapestFirst[j + 1] = bs;
+                cost[j + 1] = c;
+            }
+            sig.byteSequencesCheapestFirst = cheapestFirst;
+            sig.firstByteGate = computeFirstByteGate(sig);
         }
     }
 
@@ -1467,7 +1726,7 @@ public class DroidSignatureVerifier {
     // Public instance API.
     //
     // Usage:
-    //   DroidSignatureVerifier verifier = new DroidSignatureVerifier(new File("DROID_SignatureFile_V124.xml"));
+    //   DroidSignatureVerifier verifier = new DroidSignatureVerifier(new File("DROID_SignatureFile_V125_experimental.xml"));
     //   DetectionResult[] results = verifier.detect(new File("somefile.mp4"));
     //
     // The constructor parses the (potentially large, ~2,000+ signature) XML file
@@ -1479,14 +1738,20 @@ public class DroidSignatureVerifier {
     // ------------------------------------------------------------------
 
     // ------------------------------------------------------------------
-    // DetectionResult is now its own standalone top-level class (see
-    // DetectionResult.java), shared with DroidSignatureAhoCorasickVerifier -
-    // a separate, faster (single-pass Aho-Corasick anchor scan) verifier not
-    // currently wired into warc-indexer, kept for possible future use on very
-    // large files specifically, where its speed advantage matters most.
+    // DetectionResult is a standalone top-level class (see
+    // DetectionResult.java).
     // ------------------------------------------------------------------
 
     private final List<InternalSignatureDef> signatures;
+
+    /**
+     * PERFORMANCE: the signatures that can match a file whose first byte is b, for each b (index 0-255), in the same
+     * order as the signature file; index 256 holds the signatures without a first-byte requirement only, for a
+     * region with no bytes at all. A signature that requires a fixed value of byte 0 (see computeFirstByteGate()) is
+     * only listed under that value, so a file is tried against about a third of the signatures instead of all of
+     * them. The result is the same as trying every signature, since the left out ones cannot match.
+     */
+    private final InternalSignatureDef[][] signaturesByFirstByte;
     private final List<FileFormatDef> formats;
 
     /**
@@ -1534,30 +1799,12 @@ public class DroidSignatureVerifier {
     private final List<InternalSignatureDef> allCommonSignatures = new ArrayList<>();
 
     /**
-     * Search distance used automatically for JPEG (and known variants) within
-     * detectCommonMimeTypes() - see MAX_ANCHOR_SEARCH_DISTANCE's own javadoc
-     * for why the fast default (3000) isn't always enough: a real JPEG with a
-     * large embedded EXIF thumbnail can push its EOF trailer up to ~65,536
-     * bytes from the end. This value (150,000) gives comfortable margin,
-     * confirmed working against a real such file. Applied automatically, not
-     * as a separate opt-in call - detectCommonMimeTypes() checks whether the
-     * given mimeType is JPEG or a known variant and uses this distance for
-     * that one call only; every other mimetype still uses the fast default.
-     */
-    public static long JPEG_ANCHOR_SEARCH_DISTANCE = 150_000;
-
-    /** Known real-world MIME type variants for JPEG - "image/pjpeg" is a
-     *  legacy Internet-Explorer-specific alternate for progressive JPEG. */
-    private static final Set<String> JPEG_MIME_TYPES = new HashSet<>(Arrays.asList(
-            "image/jpeg", "image/pjpeg"
-    ));
-
-    /**
      * Parses the given DROID signature file once, keeping the resulting
      * signatures and file-format definitions in this instance for reuse across
      * any number of detect() calls.
      *
      * @param signatureFile the DROID_SignatureFile*.xml to parse
+      * @throws Exception if reading or parsing fails
      */
     public DroidSignatureVerifier(File signatureFile) throws Exception {
         this(new FileInputStream(signatureFile), signatureFile.toString());
@@ -1566,12 +1813,13 @@ public class DroidSignatureVerifier {
     /**
      * Same as the File constructor, but reads from an already-open InputStream
      * instead - e.g. a classpath resource stream
-     * (getClass().getClassLoader().getResourceAsStream("DROID_SignatureFile_V124.xml")),
+     * (getClass().getClassLoader().getResourceAsStream("DROID_SignatureFile_V125_experimental.xml")),
      * which is what you need once the signature file ships as a Maven resource
      * packed inside a jar - a plain java.io.File can't represent a jar entry at
      * all. Does not close the given stream - the caller retains ownership.
      *
      * @param signatureStream an already-open stream over the signature XML
+      * @throws Exception if reading or parsing fails
      */
     public DroidSignatureVerifier(InputStream signatureStream) throws Exception {
         this(signatureStream, "<input stream>");
@@ -1590,20 +1838,40 @@ public class DroidSignatureVerifier {
         System.out.printf("  Parsed %,d signatures and %,d file formats in %.1f ms%n",
                 signatures.size(), formats.size(), (t1 - t0) / 1e6);
 
+        this.signaturesByFirstByte = buildFirstByteIndex(signatures);
+
         precomputeCommonMimeTypeSignatures();
     }
 
+    private static InternalSignatureDef[][] buildFirstByteIndex(List<InternalSignatureDef> signatures) {
+        InternalSignatureDef[][] index = new InternalSignatureDef[257][];
+        for (int b = 0; b <= 256; b++) {
+            List<InternalSignatureDef> list = new ArrayList<>();
+            for (InternalSignatureDef sig : signatures) {
+                if (sig.firstByteGate < 0 || sig.firstByteGate == b) list.add(sig);
+            }
+            index[b] = list.toArray(new InternalSignatureDef[0]);
+        }
+        return index;
+    }
+
     /**
+     * Returns the signature count.
+     *
      * @return the number of DROID signatures loaded from the signature file
-     *         (2,260 for the current file: the stock V124 PRONOM release,
-     *         2,258, plus two local signature additions - EOT version 1.2,
-     *         and SVG without an XML declaration).
+     *         (2,289 for the experimental file: the official V125 PRONOM
+     *         release, 2,273, plus four local signature additions - EOT
+     *         version 2.1, SVG without an XML declaration and two Motion Photo
+     *         signatures (JPEG, HEIF) - plus 12
+     *         heuristic signatures for JSON, JavaScript and CSS).
      */
     public int getSignatureCount() {
         return signatures.size();
     }
 
     /**
+     * Returns the signature count for mime type.
+     *
      * @param mimeType a MIME type - see normalizeMimeType() for how it's
      *                 matched (parameters stripped, case-insensitive)
      * @return how many signatures detectCommonMimeTypes() would actually
@@ -1624,6 +1892,8 @@ public class DroidSignatureVerifier {
     }
 
     /**
+     * Returns the common signature count.
+     *
      * @return the total size of the common-format signature set (the union
      *         across all of COMMON_MIME_TYPES) - informational only; unlike
      *         an earlier version of this class, detectCommonMimeTypes() no
@@ -1707,6 +1977,7 @@ public class DroidSignatureVerifier {
      *
      * @param targetFile the file to identify
      * @return array of 0 to 10 DetectionResults, index 0 = top candidate
+      * @throws Exception if reading or parsing fails
      */
     public DetectionResult[] detect(File targetFile) throws Exception {
         FileRegion region = readBoundedRegion(targetFile);
@@ -1733,13 +2004,6 @@ public class DroidSignatureVerifier {
      * while keeping total memory use for even a many-GB file at ~40 MB.
      */
     static int WINDOW_BYTES_FOR_LARGE_FILES = 20_000_000; // 20 MB
-
-    /**
-     * Starting size of the head buffer in readBoundedRegion(InputStream), which
-     * grows from here up to WINDOW_BYTES_FOR_LARGE_FILES. Most WARC payloads
-     * (HTML, CSS, JS, small images) fit within it without any regrowth.
-     */
-    static final int INITIAL_HEAD_BUFFER_BYTES = 65536; // 64 KB
 
     /**
      * Reads a FileRegion for the given file: the whole file if it's at or below
@@ -1774,9 +2038,8 @@ public class DroidSignatureVerifier {
 
     /**
      * Same as detect(File), but reads from an InputStream instead - e.g. for use
-     * inside a pipeline (like warc-indexer's own WARCPayloadAnalyzers, which is
-     * where this whole investigation started) where the payload is already
-     * available as a stream rather than a standalone file on disk.
+     * inside a processing pipeline where the payload is already available as a
+     * stream rather than a standalone file on disk.
      *
      * If the stream supports mark/reset (InputStream.markSupported()), this
      * attempts stream.reset() before reading, on the assumption that an earlier
@@ -1800,6 +2063,7 @@ public class DroidSignatureVerifier {
      * @param in the stream to identify; not closed by this method - the caller
      *           retains ownership and is responsible for closing it
      * @return array of 0 to 10 DetectionResults, index 0 = top candidate
+      * @throws Exception if reading or parsing fails
      */
     public DetectionResult[] detect(InputStream in) throws Exception {
         if (in.markSupported()) {
@@ -1809,7 +2073,9 @@ public class DroidSignatureVerifier {
                 // No prior mark() was set, or the stream doesn't actually support
                 // resetting despite markSupported() returning true - proceed from
                 // wherever the stream currently is rather than failing outright.
-                System.out.println("  (reset() failed on the supplied stream, reading from current position: " + e + ")");
+                // Reading from the current position is the documented behaviour,
+                // so this is only reported when VERBOSE is true.
+                if (VERBOSE) System.out.println("  (reset() failed on the supplied stream, reading from current position: " + e + ")");
             }
         }
         FileRegion region = readBoundedRegion(in);
@@ -1831,14 +2097,13 @@ public class DroidSignatureVerifier {
      *     fixed-size CIRCULAR tail buffer (overwriting the oldest bytes as new
      *     ones arrive), tracking total length, until EOF - so memory use stays
      *     bounded at 2 x windowSize regardless of how long the stream actually is.
-     *
-     * PERFORMANCE: the head buffer starts at INITIAL_HEAD_BUFFER_BYTES and
-     * doubles as needed, up to windowSize. Allocating the full 20 MB window up
-     * front for every stream meant 20 MB per WARC entry, even for a 2 KB one.
      */
     static FileRegion readBoundedRegion(InputStream in) throws IOException {
         int windowSize = WINDOW_BYTES_FOR_LARGE_FILES;
-        byte[] headBuffer = new byte[Math.min(windowSize, INITIAL_HEAD_BUFFER_BYTES)];
+        // Start with a small buffer and double it up to the window size. Allocating (and zeroing) the full
+        // window for every stream costs ~3 ms and a GC pause per call, while the typical payload is only a
+        // few KB to a few hundred KB.
+        byte[] headBuffer = new byte[Math.min(windowSize, 64 * 1024)];
         int headFilled = 0;
         int n;
         while (headFilled < windowSize) {
@@ -1920,7 +2185,7 @@ public class DroidSignatureVerifier {
     private DetectionResult[] detectFromRegion(FileRegion region) throws Exception {
         // PERFORMANCE: an empty region can never match any DROID signature -
         // every signature's anchor needs at least some bytes to compare against
-        // - so skip the whole 2,260-signature loop entirely for one. This is a
+        // - so skip the whole signature loop entirely for one. This is a
         // real, common case in practice: HTTP redirect (e.g. 302) WARC records
         // legitimately have no payload at all, and calling detect() on an
         // empty stream was previously paying the full iteration cost (a quick,
@@ -1934,7 +2199,8 @@ public class DroidSignatureVerifier {
 
         long t2 = System.nanoTime();
         List<Integer> matchedSignatureIds = new ArrayList<>();
-        for (InternalSignatureDef sig : signatures) {
+        int firstByte = region.head.length > 0 ? region.head[0] & 0xFF : 256;
+        for (InternalSignatureDef sig : signaturesByFirstByte[firstByte]) {
             if (matchSignature(region, sig)) {
                 matchedSignatureIds.add(sig.id);
             }
@@ -2038,6 +2304,7 @@ public class DroidSignatureVerifier {
      * @return array of 0 to 10 DetectionResults, index 0 = top candidate -
      *         empty if the mimetype isn't indexed, or if it is but nothing
      *         in that specific, targeted set matched
+      * @throws Exception if reading or parsing fails
      */
     public DetectionResult[] detectCommonMimeTypes(InputStream in, String mimeType) throws Exception {
         String normalized = normalizeMimeType(mimeType);
@@ -2048,21 +2315,17 @@ public class DroidSignatureVerifier {
             try {
                 in.reset();
             } catch (IOException e) {
-                System.out.println("  (reset() failed on the supplied stream, reading from current position: " + e + ")");
+                // Reading from the current position is the documented behaviour,
+                // so this is only reported when VERBOSE is true.
+                if (VERBOSE) System.out.println("  (reset() failed on the supplied stream, reading from current position: " + e + ")");
             }
         }
         FileRegion region = readBoundedRegion(in);
         if (region.length == 0) return new DetectionResult[0];
 
-        // Automatically use the larger JPEG-specific distance for JPEG and
-        // known variants - see JPEG_ANCHOR_SEARCH_DISTANCE's javadoc. Every
-        // other mimetype still uses the fast default (MAX_ANCHOR_SEARCH_DISTANCE).
-        long searchDistance = JPEG_MIME_TYPES.contains(normalized)
-                ? JPEG_ANCHOR_SEARCH_DISTANCE : MAX_ANCHOR_SEARCH_DISTANCE;
-
         List<Integer> matchedSignatureIds = new ArrayList<>();
         for (InternalSignatureDef sig : candidates) {
-            if (matchSignature(region, sig, searchDistance)) {
+            if (matchSignature(region, sig)) {
                 matchedSignatureIds.add(sig.id);
             }
         }

@@ -67,7 +67,7 @@ public class DroidDetectorAnalyser extends AbstractPayloadAnalyser {
     private boolean passUriToFormatTools = false;
 
     public DroidDetectorAnalyser() {
-        String signatureFile="DROID_SignatureFile_V124.xml";
+        String signatureFile="DROID_SignatureFile_V125_experimental.xml"; //This is official V125 with a few new additional signatures such as JSON/CSS/Javascript
         try {
 
             //Read from resources in jar file

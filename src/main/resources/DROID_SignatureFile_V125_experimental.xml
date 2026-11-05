@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<FFSignatureFile DateCreated="2026-06-09T14:55:02" Version="124" xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile">
+<FFSignatureFile DateCreated="2026-09-02T09:52:22" Version="125" xmlns="http://www.nationalarchives.gov.uk/pronom/SignatureFile">
     <InternalSignatureCollection>
         <InternalSignature ID="9" Specificity="Specific">
             <ByteSequence Reference="BOFoffset">
@@ -336,6 +336,7 @@
                     <Shift Byte="7B">4</Shift>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="1">66</RightFragment>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="1">6631</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">205C</RightFragment>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="2">5C</RightFragment>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="3">616E7369</RightFragment>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="3">6D6163</RightFragment>
@@ -54949,7 +54950,7 @@
         </InternalSignature>
         <InternalSignature ID="3456" Specificity="Specific">
             <ByteSequence Reference="BOFoffset">
-                <SubSequence MinFragLength="31" Position="1"
+                <SubSequence MinFragLength="20" Position="1"
                     SubSeqMaxOffset="0" SubSeqMinOffset="0">
                     <Sequence>687474703A2F2F7777772E77332E6F72672F313939392F30322F32322D7264662D73796E7461782D6E7323</Sequence>
                     <DefaultShift>44</DefaultShift>
@@ -54980,10 +54981,7 @@
                     <LeftFragment MaxOffset="0" MinOffset="0" Position="1">22</LeftFragment>
                     <LeftFragment MaxOffset="0" MinOffset="0" Position="1">27</LeftFragment>
                     <LeftFragment MaxOffset="0" MinOffset="0" Position="2">786D6C6E733A7264663D</LeftFragment>
-                    <LeftFragment MaxOffset="0" MinOffset="0" Position="3">22</LeftFragment>
-                    <LeftFragment MaxOffset="0" MinOffset="0" Position="3">27</LeftFragment>
-                    <LeftFragment MaxOffset="0" MinOffset="0" Position="4">786D6C6E733A7264663D</LeftFragment>
-                    <LeftFragment MaxOffset="2048" MinOffset="1" Position="5">3C7264663A524446</LeftFragment>
+                    <LeftFragment MaxOffset="2048" MinOffset="1" Position="3">3C7264663A524446</LeftFragment>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="1">22</RightFragment>
                     <RightFragment MaxOffset="0" MinOffset="0" Position="1">27</RightFragment>
                 </SubSequence>
@@ -55270,6 +55268,754 @@
                     <LeftFragment MaxOffset="0" MinOffset="0" Position="1">00</LeftFragment>
                     <LeftFragment MaxOffset="0" MinOffset="0" Position="1">20</LeftFragment>
                     <LeftFragment MaxOffset="0" MinOffset="0" Position="2">CDCD</LeftFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="3471" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>52494646</Sequence>
+                    <DefaultShift>5</DefaultShift>
+                    <Shift Byte="46">1</Shift>
+                    <Shift Byte="49">3</Shift>
+                    <Shift Byte="52">4</Shift>
+                    <RightFragment MaxOffset="4" MinOffset="4" Position="1">41564920</RightFragment>
+                    <RightFragment MaxOffset="2286" MinOffset="2286" Position="2">46545241</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4471" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="40" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>687474703A2F2F7777772E67726962757365722E72752F786D6C2F66696374696F6E626F6F6B2F322E30</Sequence>
+                    <DefaultShift>43</DefaultShift>
+                    <Shift Byte="2E">2</Shift>
+                    <Shift Byte="2F">4</Shift>
+                    <Shift Byte="30">1</Shift>
+                    <Shift Byte="32">3</Shift>
+                    <Shift Byte="3A">38</Shift>
+                    <Shift Byte="62">8</Shift>
+                    <Shift Byte="63">13</Shift>
+                    <Shift Byte="65">25</Shift>
+                    <Shift Byte="66">15</Shift>
+                    <Shift Byte="67">31</Shift>
+                    <Shift Byte="68">42</Shift>
+                    <Shift Byte="69">11</Shift>
+                    <Shift Byte="6B">5</Shift>
+                    <Shift Byte="6C">17</Shift>
+                    <Shift Byte="6D">18</Shift>
+                    <Shift Byte="6E">9</Shift>
+                    <Shift Byte="6F">6</Shift>
+                    <Shift Byte="70">39</Shift>
+                    <Shift Byte="72">22</Shift>
+                    <Shift Byte="73">26</Shift>
+                    <Shift Byte="74">12</Shift>
+                    <Shift Byte="75">21</Shift>
+                    <Shift Byte="77">33</Shift>
+                    <Shift Byte="78">19</Shift>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="1">22</LeftFragment>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="1">27</LeftFragment>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="2">786D6C6E733D</LeftFragment>
+                    <LeftFragment MaxOffset="256" MinOffset="1" Position="3">3C46696374696F6E426F6F6B</LeftFragment>
+                    <LeftFragment MaxOffset="1024" MinOffset="1" Position="4">22</LeftFragment>
+                    <LeftFragment MaxOffset="1024" MinOffset="1" Position="4">27</LeftFragment>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="5">312E30</LeftFragment>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="6">22</LeftFragment>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="6">27</LeftFragment>
+                    <LeftFragment MaxOffset="0" MinOffset="0" Position="7">3C3F786D6C2076657273696F6E3D</LeftFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">22</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">27</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4472" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="4" SubSeqMinOffset="4">
+                    <Sequence>E0A5</Sequence>
+                    <DefaultShift>3</DefaultShift>
+                    <Shift Byte="A5">1</Shift>
+                    <Shift Byte="E0">2</Shift>
+                    <RightFragment MaxOffset="126" MinOffset="126" Position="1">FAF1</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4473" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>464142594C4F4E5F424F4F4B5F303221</Sequence>
+                    <DefaultShift>17</DefaultShift>
+                    <Shift Byte="21">1</Shift>
+                    <Shift Byte="30">3</Shift>
+                    <Shift Byte="32">2</Shift>
+                    <Shift Byte="41">15</Shift>
+                    <Shift Byte="42">8</Shift>
+                    <Shift Byte="46">16</Shift>
+                    <Shift Byte="4B">5</Shift>
+                    <Shift Byte="4C">12</Shift>
+                    <Shift Byte="4E">10</Shift>
+                    <Shift Byte="4F">6</Shift>
+                    <Shift Byte="59">13</Shift>
+                    <Shift Byte="5F">4</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4474" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="55" Position="1"
+                    SubSeqMaxOffset="5" SubSeqMinOffset="5">
+                    <Sequence>52494E4558</Sequence>
+                    <DefaultShift>6</DefaultShift>
+                    <Shift Byte="45">2</Shift>
+                    <Shift Byte="49">4</Shift>
+                    <Shift Byte="4E">3</Shift>
+                    <Shift Byte="52">5</Shift>
+                    <Shift Byte="58">1</Shift>
+                    <LeftFragment MaxOffset="39" MinOffset="39" Position="1">43</LeftFragment>
+                    <LeftFragment MaxOffset="11" MinOffset="11" Position="2">322E3030</LeftFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4475" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="55" Position="1"
+                    SubSeqMaxOffset="5" SubSeqMinOffset="5">
+                    <Sequence>52494E4558</Sequence>
+                    <DefaultShift>6</DefaultShift>
+                    <Shift Byte="45">2</Shift>
+                    <Shift Byte="49">4</Shift>
+                    <Shift Byte="4E">3</Shift>
+                    <Shift Byte="52">5</Shift>
+                    <Shift Byte="58">1</Shift>
+                    <LeftFragment MaxOffset="39" MinOffset="39" Position="1">43</LeftFragment>
+                    <LeftFragment MaxOffset="11" MinOffset="11" Position="2">332E3030</LeftFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4476" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>525352430D0A00034C56494E4C425657</Sequence>
+                    <DefaultShift>17</DefaultShift>
+                    <Shift Byte="00">10</Shift>
+                    <Shift Byte="03">9</Shift>
+                    <Shift Byte="0A">11</Shift>
+                    <Shift Byte="0D">12</Shift>
+                    <Shift Byte="42">3</Shift>
+                    <Shift Byte="43">13</Shift>
+                    <Shift Byte="49">6</Shift>
+                    <Shift Byte="4C">4</Shift>
+                    <Shift Byte="4E">5</Shift>
+                    <Shift Byte="52">14</Shift>
+                    <Shift Byte="53">15</Shift>
+                    <Shift Byte="56">2</Shift>
+                    <Shift Byte="57">1</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4477" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>934E554D5059</Sequence>
+                    <DefaultShift>7</DefaultShift>
+                    <Shift Byte="4D">3</Shift>
+                    <Shift Byte="4E">5</Shift>
+                    <Shift Byte="50">2</Shift>
+                    <Shift Byte="55">4</Shift>
+                    <Shift Byte="59">1</Shift>
+                    <Shift Byte="93">6</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4478" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>504B0304</Sequence>
+                    <DefaultShift>5</DefaultShift>
+                    <Shift Byte="03">2</Shift>
+                    <Shift Byte="04">1</Shift>
+                    <Shift Byte="4B">3</Shift>
+                    <Shift Byte="50">4</Shift>
+                    <RightFragment MaxOffset="26" MinOffset="26" Position="1">544752[30:39][30:39][30:39][30:39][30:39]2E</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4479" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="30" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>66655F323030375F</Sequence>
+                    <DefaultShift>9</DefaultShift>
+                    <Shift Byte="30">3</Shift>
+                    <Shift Byte="32">5</Shift>
+                    <Shift Byte="37">2</Shift>
+                    <Shift Byte="5F">1</Shift>
+                    <Shift Byte="65">7</Shift>
+                    <Shift Byte="66">8</Shift>
+                    <LeftFragment MaxOffset="26" MinOffset="26" Position="1">504B0304</LeftFragment>
+                    <RightFragment MaxOffset="5" MinOffset="2" Position="1">5F</RightFragment>
+                    <RightFragment MaxOffset="16" MinOffset="2" Position="2">2E</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4480" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>504B0304</Sequence>
+                    <DefaultShift>5</DefaultShift>
+                    <Shift Byte="03">2</Shift>
+                    <Shift Byte="04">1</Shift>
+                    <Shift Byte="4B">3</Shift>
+                    <Shift Byte="50">4</Shift>
+                    <RightFragment MaxOffset="26" MinOffset="26" Position="1">746C5F</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">3230</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">7264</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="3">[30:39][30:39]5F</RightFragment>
+                    <RightFragment MaxOffset="5" MinOffset="2" Position="4">5F</RightFragment>
+                    <RightFragment MaxOffset="16" MinOffset="2" Position="5">2E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">637067</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">646266</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">70726A</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">736870</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">736878</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4481" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>23214145523D444154342E30</Sequence>
+                    <DefaultShift>13</DefaultShift>
+                    <Shift Byte="21">11</Shift>
+                    <Shift Byte="23">12</Shift>
+                    <Shift Byte="2E">2</Shift>
+                    <Shift Byte="30">1</Shift>
+                    <Shift Byte="34">3</Shift>
+                    <Shift Byte="3D">7</Shift>
+                    <Shift Byte="41">5</Shift>
+                    <Shift Byte="44">6</Shift>
+                    <Shift Byte="45">9</Shift>
+                    <Shift Byte="52">8</Shift>
+                    <Shift Byte="54">4</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4482" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>40</Sequence>
+                    <DefaultShift>2</DefaultShift>
+                    <Shift Byte="40">1</Shift>
+                    <RightFragment MaxOffset="65536" MinOffset="0" Position="1">0A</RightFragment>
+                    <RightFragment MaxOffset="65536" MinOffset="0" Position="1">0D</RightFragment>
+                    <RightFragment MaxOffset="65536" MinOffset="0" Position="1">0D0A</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="3">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="3">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="3">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="3">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="3">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="4">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="4">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="4">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="4">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="4">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="5">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="5">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="5">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="5">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="5">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="6">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="7">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="7">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="7">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="7">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="7">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="8">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="8">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="8">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="8">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="8">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="9">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="9">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="9">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="9">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="9">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="10">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="10">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="10">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="10">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="10">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="11">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="11">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="11">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="11">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="11">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="12">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="12">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="12">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="12">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="12">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="13">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="13">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="13">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="13">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="13">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="14">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="14">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="14">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="14">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="14">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="15">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="15">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="15">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="15">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="15">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="16">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="16">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="16">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="16">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="16">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="17">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="17">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="17">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="17">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="17">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="18">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="18">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="18">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="18">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="18">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="19">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="19">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="19">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="19">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="19">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="20">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="20">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="20">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="20">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="20">54</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="21">41</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="21">43</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="21">47</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="21">4E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="21">54</RightFragment>
+                    <RightFragment MaxOffset="2048" MinOffset="0" Position="22">0A</RightFragment>
+                    <RightFragment MaxOffset="2048" MinOffset="0" Position="22">0D</RightFragment>
+                    <RightFragment MaxOffset="2048" MinOffset="0" Position="22">0D0A</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="23">2B</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4483" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="400" SubSeqMinOffset="288">
+                    <Sequence>417A696D757468</Sequence>
+                    <DefaultShift>8</DefaultShift>
+                    <Shift Byte="41">7</Shift>
+                    <Shift Byte="68">1</Shift>
+                    <Shift Byte="69">5</Shift>
+                    <Shift Byte="6D">4</Shift>
+                    <Shift Byte="74">2</Shift>
+                    <Shift Byte="75">3</Shift>
+                    <Shift Byte="7A">6</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="4484" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>2320687567696E2070726F6A6563742066696C650A23687567696E5F70746F76657273696F6E2032</Sequence>
+                    <DefaultShift>41</DefaultShift>
+                    <Shift Byte="0A">20</Shift>
+                    <Shift Byte="20">2</Shift>
+                    <Shift Byte="23">19</Shift>
+                    <Shift Byte="32">1</Shift>
+                    <Shift Byte="5F">13</Shift>
+                    <Shift Byte="63">27</Shift>
+                    <Shift Byte="65">8</Shift>
+                    <Shift Byte="66">24</Shift>
+                    <Shift Byte="67">16</Shift>
+                    <Shift Byte="68">18</Shift>
+                    <Shift Byte="69">5</Shift>
+                    <Shift Byte="6A">29</Shift>
+                    <Shift Byte="6C">22</Shift>
+                    <Shift Byte="6E">3</Shift>
+                    <Shift Byte="6F">4</Shift>
+                    <Shift Byte="70">12</Shift>
+                    <Shift Byte="72">7</Shift>
+                    <Shift Byte="73">6</Shift>
+                    <Shift Byte="74">11</Shift>
+                    <Shift Byte="75">17</Shift>
+                    <Shift Byte="76">9</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21001" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="3" SubSeqMinOffset="0">
+                    <Sequence>7B</Sequence>
+                    <DefaultShift>2</DefaultShift>
+                    <Shift Byte="7B">1</Shift>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">22</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">0A</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">20</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">0D</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">09</RightFragment>
+                    <RightFragment MaxOffset="12" MinOffset="0" Position="2">22</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21002" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="3" SubSeqMinOffset="0">
+                    <Sequence>5B</Sequence>
+                    <DefaultShift>2</DefaultShift>
+                    <Shift Byte="5B">1</Shift>
+                    <RightFragment MaxOffset="12" MinOffset="0" Position="1">7B</RightFragment>
+                    <RightFragment MaxOffset="12" MinOffset="0" Position="1">22</RightFragment>
+                    <RightFragment MaxOffset="12" MinOffset="0" Position="1">5B</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21021" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="3000" SubSeqMinOffset="0">
+                    <Sequence>7B</Sequence>
+                    <DefaultShift>2</DefaultShift>
+                    <Shift Byte="7B">1</Shift>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E642D6174746163686D656E74</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E642D706F736974696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D7765626B69742D7472616E736974696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D7765626B69742D626F782D73697A696E67</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D7765626B69742D617070656172616E6365</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D7765626B69742D626F782D736861646F77</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E642D726570656174</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D7765626B69742D7472616E73666F726D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E642D636F6C6F72</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E642D696D616765</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">746578742D6465636F726174696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E642D73697A65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D636F6C6C61707365</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6C6973742D7374796C652D74797065</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D6D6F7A2D626F782D73697A696E67</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D6D6F7A2D617070656172616E6365</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6A7573746966792D636F6E74656E74</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">746578742D7472616E73666F726D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">70616464696E672D626F74746F6D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D73706163696E67</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">766572746963616C2D616C69676E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6C65747465722D73706163696E67</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">706F696E7465722D6576656E7473</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666C65782D646972656374696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D617267696E2D626F74746F6D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">70616464696E672D7269676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D726164697573</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D626F74746F6D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">756E69636F64652D72616E6765</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D617267696E2D7269676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">70616464696E672D6C656674</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D636F6C6F72</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D7769647468</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D7374796C65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D7269676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666F6E742D646973706C6179</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6C696E652D686569676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666F6E742D66616D696C79</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666F6E742D776569676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">746578742D696E64656E74</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">746578742D736861646F77</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D617267696E2D6C656674</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">70616464696E672D746F70</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D6C656674</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">77686974652D7370616365</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">757365722D73656C656374</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">616C69676E2D6974656D73</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6261636B67726F756E64</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">7472616E736974696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">7669736962696C697479</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666F6E742D7374796C65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">746578742D616C69676E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D617267696E2D746F70</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F726465722D746F70</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F782D73697A696E67</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F782D736861646F77</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D696E2D686569676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D61782D686569676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6C6973742D7374796C65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">776F72642D627265616B</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6F766572666C6F772D78</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6F766572666C6F772D79</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">2D6D732D66696C746572</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">7472616E73666F726D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">616E696D6174696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666F6E742D73697A65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D696E2D7769647468</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D61782D7769647468</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">776F72642D77726170</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">706F736974696F6E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6F766572666C6F77</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">70616464696E67</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">646973706C6179</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">636F6E74656E74</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6F706163697479</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">7A2D696E646578</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6F75746C696E65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6D617267696E</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F72646572</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">686569676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">637572736F72</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">626F74746F6D</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">66696C746572</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">726573697A65</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">636F6C6F72</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">7769647468</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666C6F6174</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">7269676874</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">636C656172</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">6C656674</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666C6578</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">67726964</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">666F6E74</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">746F70</RightFragment>
+                    <RightFragment MaxOffset="24" MinOffset="0" Position="1">737263</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="2">3A</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21022" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="3000" SubSeqMinOffset="0">
+                    <Sequence>7B</Sequence>
+                    <DefaultShift>2</DefaultShift>
+                    <Shift Byte="7B">1</Shift>
+                    <RightFragment MaxOffset="8" MinOffset="0" Position="1">2D2D</RightFragment>
+                    <RightFragment MaxOffset="40" MinOffset="0" Position="2">3A</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+            <InternalSignature ID="21011" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="3000" SubSeqMinOffset="0">
+                    <Sequence>6D6F64756C652E6578706F727473</Sequence>
+                    <DefaultShift>15</DefaultShift>
+                    <Shift Byte="2E">8</Shift>
+                    <Shift Byte="64">12</Shift>
+                    <Shift Byte="65">7</Shift>
+                    <Shift Byte="6C">10</Shift>
+                    <Shift Byte="6D">14</Shift>
+                    <Shift Byte="6F">4</Shift>
+                    <Shift Byte="70">5</Shift>
+                    <Shift Byte="72">3</Shift>
+                    <Shift Byte="73">1</Shift>
+                    <Shift Byte="74">2</Shift>
+                    <Shift Byte="75">11</Shift>
+                    <Shift Byte="78">6</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21012" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="3000" SubSeqMinOffset="0">
+                    <Sequence>747970656F66</Sequence>
+                    <DefaultShift>7</DefaultShift>
+                    <Shift Byte="65">3</Shift>
+                    <Shift Byte="66">1</Shift>
+                    <Shift Byte="6F">2</Shift>
+                    <Shift Byte="70">4</Shift>
+                    <Shift Byte="74">6</Shift>
+                    <Shift Byte="79">5</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21013" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="1000" SubSeqMinOffset="0">
+                    <Sequence>227573652073747269637422</Sequence>
+                    <DefaultShift>13</DefaultShift>
+                    <Shift Byte="20">8</Shift>
+                    <Shift Byte="22">1</Shift>
+                    <Shift Byte="63">3</Shift>
+                    <Shift Byte="65">9</Shift>
+                    <Shift Byte="69">4</Shift>
+                    <Shift Byte="72">5</Shift>
+                    <Shift Byte="73">7</Shift>
+                    <Shift Byte="74">2</Shift>
+                    <Shift Byte="75">11</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21014" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="1000" SubSeqMinOffset="0">
+                    <Sequence>277573652073747269637427</Sequence>
+                    <DefaultShift>13</DefaultShift>
+                    <Shift Byte="20">8</Shift>
+                    <Shift Byte="27">1</Shift>
+                    <Shift Byte="63">3</Shift>
+                    <Shift Byte="65">9</Shift>
+                    <Shift Byte="69">4</Shift>
+                    <Shift Byte="72">5</Shift>
+                    <Shift Byte="73">7</Shift>
+                    <Shift Byte="74">2</Shift>
+                    <Shift Byte="75">11</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21015" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="64" SubSeqMinOffset="0">
+                    <Sequence>76617220</Sequence>
+                    <DefaultShift>5</DefaultShift>
+                    <Shift Byte="20">1</Shift>
+                    <Shift Byte="61">3</Shift>
+                    <Shift Byte="72">2</Shift>
+                    <Shift Byte="76">4</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21016" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="1000" SubSeqMinOffset="0">
+                    <Sequence>6578706F727420</Sequence>
+                    <DefaultShift>8</DefaultShift>
+                    <Shift Byte="20">1</Shift>
+                    <Shift Byte="65">7</Shift>
+                    <Shift Byte="6F">4</Shift>
+                    <Shift Byte="70">5</Shift>
+                    <Shift Byte="72">3</Shift>
+                    <Shift Byte="74">2</Shift>
+                    <Shift Byte="78">6</Shift>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">64656661756C74</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">636F6E737420</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">66756E6374696F6E</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">7B</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">2A</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">636C61737320</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">6C657420</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">76617220</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">6173796E6320</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21017" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="256" SubSeqMinOffset="0">
+                    <Sequence>696D706F7274207B</Sequence>
+                    <DefaultShift>9</DefaultShift>
+                    <Shift Byte="20">2</Shift>
+                    <Shift Byte="69">8</Shift>
+                    <Shift Byte="6D">7</Shift>
+                    <Shift Byte="6F">5</Shift>
+                    <Shift Byte="70">6</Shift>
+                    <Shift Byte="72">4</Shift>
+                    <Shift Byte="74">3</Shift>
+                    <Shift Byte="7B">1</Shift>
+                    <RightFragment MaxOffset="160" MinOffset="0" Position="1">7D2066726F6D</RightFragment>
+                    <RightFragment MaxOffset="160" MinOffset="0" Position="1">7D66726F6D</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="21018" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1" SubSeqMaxOffset="260" SubSeqMinOffset="0">
+                    <Sequence>646566696E6528</Sequence>
+                    <DefaultShift>8</DefaultShift>
+                    <Shift Byte="28">1</Shift>
+                    <Shift Byte="64">7</Shift>
+                    <Shift Byte="65">2</Shift>
+                    <Shift Byte="66">5</Shift>
+                    <Shift Byte="69">4</Shift>
+                    <Shift Byte="6E">3</Shift>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">5B</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">27</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">22</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">66756E6374696F6E</RightFragment>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="9763" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="0" SubSeqMinOffset="0">
+                    <Sequence>FFD8FF</Sequence>
+                    <DefaultShift>4</DefaultShift>
+                    <Shift Byte="D8">2</Shift>
+                    <Shift Byte="FF">1</Shift>
+                </SubSequence>
+                <SubSequence MinFragLength="0" Position="2"
+                    SubSeqMaxOffset="131072" SubSeqMinOffset="0">
+                    <Sequence>53656D616E7469633D224D6F74696F6E50686F746F22</Sequence>
+                    <DefaultShift>23</DefaultShift>
+                    <Shift Byte="22">1</Shift>
+                    <Shift Byte="3D">14</Shift>
+                    <Shift Byte="4D">12</Shift>
+                    <Shift Byte="50">6</Shift>
+                    <Shift Byte="53">22</Shift>
+                    <Shift Byte="61">19</Shift>
+                    <Shift Byte="63">15</Shift>
+                    <Shift Byte="65">21</Shift>
+                    <Shift Byte="68">5</Shift>
+                    <Shift Byte="69">9</Shift>
+                    <Shift Byte="6D">20</Shift>
+                    <Shift Byte="6E">7</Shift>
+                    <Shift Byte="6F">2</Shift>
+                    <Shift Byte="74">3</Shift>
+                </SubSequence>
+            </ByteSequence>
+        </InternalSignature>
+        <InternalSignature ID="9764" Specificity="Specific">
+            <ByteSequence Reference="BOFoffset">
+                <SubSequence MinFragLength="0" Position="1"
+                    SubSeqMaxOffset="4" SubSeqMinOffset="4">
+                    <Sequence>66747970</Sequence>
+                    <DefaultShift>5</DefaultShift>
+                    <Shift Byte="66">4</Shift>
+                    <Shift Byte="70">1</Shift>
+                    <Shift Byte="74">3</Shift>
+                    <Shift Byte="79">2</Shift>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">68656963</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">68656978</RightFragment>
+                    <RightFragment MaxOffset="0" MinOffset="0" Position="1">6D696631</RightFragment>
+                </SubSequence>
+                <SubSequence MinFragLength="0" Position="2"
+                    SubSeqMaxOffset="8388608" SubSeqMinOffset="0">
+                    <Sequence>53656D616E7469633D224D6F74696F6E50686F746F22</Sequence>
+                    <DefaultShift>23</DefaultShift>
+                    <Shift Byte="22">1</Shift>
+                    <Shift Byte="3D">14</Shift>
+                    <Shift Byte="4D">12</Shift>
+                    <Shift Byte="50">6</Shift>
+                    <Shift Byte="53">22</Shift>
+                    <Shift Byte="61">19</Shift>
+                    <Shift Byte="63">15</Shift>
+                    <Shift Byte="65">21</Shift>
+                    <Shift Byte="68">5</Shift>
+                    <Shift Byte="69">9</Shift>
+                    <Shift Byte="6D">20</Shift>
+                    <Shift Byte="6E">7</Shift>
+                    <Shift Byte="6F">2</Shift>
+                    <Shift Byte="74">3</Shift>
                 </SubSequence>
             </ByteSequence>
         </InternalSignature>
@@ -56263,10 +57009,6 @@
         <FileFormat ID="315" Name="Autodesk Animator CEL File Format" PUID="x-fmt/223">
             <InternalSignatureID>337</InternalSignatureID>
             <Extension>cel</Extension>
-        </FileFormat>
-        <FileFormat ID="316" MIMEType="text/css"
-            Name="Cascading Style Sheet" PUID="x-fmt/224">
-            <Extension>css</Extension>
         </FileFormat>
         <FileFormat ID="317" Name="ESRI MapInfo Data File" PUID="x-fmt/225">
             <Extension>mid</Extension>
@@ -58314,10 +59056,6 @@
         </FileFormat>
         <FileFormat ID="809" Name="Java Language Source Code File" PUID="x-fmt/422">
             <Extension>java</Extension>
-        </FileFormat>
-        <FileFormat ID="810" MIMEType="application/javascript"
-            Name="JavaScript file" PUID="x-fmt/423">
-            <Extension>js</Extension>
         </FileFormat>
         <FileFormat ID="811" Name="Deluxe Paint bitmap" PUID="x-fmt/424">
             <Extension>lbm</Extension>
@@ -61658,6 +62396,7 @@
         <FileFormat ID="1519" MIMEType="application/mbox" Name="MBOX" PUID="fmt/720">
             <InternalSignatureID>3460</InternalSignatureID>
             <Extension>mbox</Extension>
+            <HasPriorityOverFileFormatID>1755</HasPriorityOverFileFormatID>
         </FileFormat>
         <FileFormat ID="1520" Name="VLW Font File" PUID="fmt/721">
             <Extension>vlw</Extension>
@@ -62169,10 +62908,6 @@
         <FileFormat ID="1616" Name="NUT Open Container Format" PUID="fmt/816">
             <InternalSignatureID>1175</InternalSignatureID>
             <Extension>nut</Extension>
-        </FileFormat>
-        <FileFormat ID="1617" MIMEType="application/json"
-            Name="JSON Data Interchange Format" PUID="fmt/817">
-            <Extension>json</Extension>
         </FileFormat>
         <FileFormat ID="1618" Name="YAML" PUID="fmt/818">
             <Extension>yaml</Extension>
@@ -65094,10 +65829,31 @@
             <Extension>eot</Extension>
         </FileFormat>
         <FileFormat ID="9201" MIMEType="application/vnd.ms-fontobject"
-            Name="Embedded OpenType (EOT) File Format" PUID="fmt/DRAFT-EOT-1.2" Version="0x00010002">
+            Name="Embedded OpenType (EOT) File Format" PUID="fmt/DRAFT-EOT-2.1" Version="0x00020001">
             <InternalSignatureID>9761</InternalSignatureID>
             <Extension>eot</Extension>
         </FileFormat> 
+        <FileFormat ID="9202" MIMEType="image/jpeg"
+            Name="Motion Photo (JPEG with embedded video)" PUID="fmt/DRAFT-MotionPhoto-JPEG-1.0" Version="Motion Photo 1.0">
+            <InternalSignatureID>9763</InternalSignatureID>
+            <Extension>jpg</Extension>
+            <Extension>jpeg</Extension>
+            <HasPriorityOverFileFormatID>667</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>668</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>669</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>670</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>675</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>676</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>751</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>1444</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>2330</HasPriorityOverFileFormatID>
+        </FileFormat>
+        <FileFormat ID="9203" MIMEType="image/heif"
+            Name="Motion Photo (HEIF with embedded video)" PUID="fmt/DRAFT-MotionPhoto-HEIF-1.0" Version="Motion Photo 1.0">
+            <InternalSignatureID>9764</InternalSignatureID>
+            <Extension>heic</Extension>
+            <HasPriorityOverFileFormatID>1909</HasPriorityOverFileFormatID>
+        </FileFormat>
         <FileFormat ID="2203" Name="Bruker PDZ" PUID="fmt/1385">
             <InternalSignatureID>1763</InternalSignatureID>
             <Extension>pdz</Extension>
@@ -68736,12 +69492,14 @@
             <Extension>tif</Extension>
             <Extension>tiff</Extension>
             <HasPriorityOverFileFormatID>917</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>1099</HasPriorityOverFileFormatID>
         </FileFormat>
         <FileFormat ID="3968" Name="Kodak DCS RAW Image" PUID="fmt/2091" Version="3">
             <InternalSignatureID>3454</InternalSignatureID>
             <Extension>tif</Extension>
             <Extension>tiff</Extension>
             <HasPriorityOverFileFormatID>917</HasPriorityOverFileFormatID>
+            <HasPriorityOverFileFormatID>1099</HasPriorityOverFileFormatID>
         </FileFormat>
         <FileFormat ID="3969" MIMEType="application/xml"
             Name="Canadian Avalanche Association MarkUp Language"
@@ -68804,6 +69562,103 @@
         <FileFormat ID="3981" Name="Discus Project File" PUID="fmt/2104" Version="4">
             <InternalSignatureID>3470</InternalSignatureID>
             <Extension>cd4</Extension>
+        </FileFormat>
+        <FileFormat ID="3982" Name="ForTheRecord TRM Audio" PUID="fmt/2105">
+            <InternalSignatureID>3471</InternalSignatureID>
+            <Extension>trm</Extension>
+            <HasPriorityOverFileFormatID>655</HasPriorityOverFileFormatID>
+        </FileFormat>
+        <FileFormat ID="4982" Name="FictionBook eBook" PUID="fmt/2106" Version="2">
+            <InternalSignatureID>4471</InternalSignatureID>
+            <Extension>fb2</Extension>
+            <HasPriorityOverFileFormatID>638</HasPriorityOverFileFormatID>
+        </FileFormat>
+        <FileFormat ID="4983" Name="Aseprite Sprite" PUID="fmt/2107">
+            <InternalSignatureID>4472</InternalSignatureID>
+            <Extension>ase</Extension>
+            <Extension>aseprite</Extension>
+        </FileFormat>
+        <FileFormat ID="4984" MIMEType="application/vnd.fabylon.book"
+            Name="FAB2 Book Container" PUID="fmt/2108" Version="0.2">
+            <InternalSignatureID>4473</InternalSignatureID>
+            <Extension>fab</Extension>
+        </FileFormat>
+        <FileFormat ID="4985" Name="Clock RINEX File Format"
+            PUID="fmt/2109" Version="2.0">
+            <InternalSignatureID>4474</InternalSignatureID>
+            <Extension>clk</Extension>
+        </FileFormat>
+        <FileFormat ID="4986" Name="Clock RINEX File Format"
+            PUID="fmt/2110" Version="3.0">
+            <InternalSignatureID>4475</InternalSignatureID>
+            <Extension>clk</Extension>
+        </FileFormat>
+        <FileFormat ID="4987" Name="LABView Virtual Instrument"
+            PUID="fmt/2111" Version="3.0">
+            <InternalSignatureID>4476</InternalSignatureID>
+            <Extension>vi</Extension>
+            <Extension>vim</Extension>
+            <Extension>vit</Extension>
+        </FileFormat>
+        <FileFormat ID="4988" MIMEType="application/x-npy"
+            Name="NumPy Format" PUID="fmt/2112">
+            <InternalSignatureID>4477</InternalSignatureID>
+            <Extension>npy</Extension>
+        </FileFormat>
+        <FileFormat ID="4989" Name="TIGER/Line ASCII" PUID="fmt/2113" Version="1989-2006">
+            <InternalSignatureID>4478</InternalSignatureID>
+            <Extension>zip</Extension>
+            <HasPriorityOverFileFormatID>382</HasPriorityOverFileFormatID>
+        </FileFormat>
+        <FileFormat ID="4990" Name="TIGER/Line Shapefile"
+            PUID="fmt/2114" Version="2007 onwards">
+            <InternalSignatureID>4479</InternalSignatureID>
+            <InternalSignatureID>4480</InternalSignatureID>
+            <Extension>zip</Extension>
+            <HasPriorityOverFileFormatID>382</HasPriorityOverFileFormatID>
+        </FileFormat>
+        <FileFormat ID="4991"
+            Name="HALO Photonics Doppler LiDAR File Format" PUID="fmt/2115">
+            <InternalSignatureID>4483</InternalSignatureID>
+            <Extension>hpl</Extension>
+        </FileFormat>
+        <FileFormat ID="4992" Name="Hugin Project File" PUID="fmt/2116" Version="2.0">
+            <InternalSignatureID>4484</InternalSignatureID>
+            <Extension>pto</Extension>
+        </FileFormat>
+        <FileFormat ID="4993" Name="Address Event DATa Format" PUID="fmt/2117">
+            <InternalSignatureID>4481</InternalSignatureID>
+            <Extension>aedat4</Extension>
+        </FileFormat>
+        <FileFormat ID="4994" Name="FASTQ" PUID="fmt/2118">
+            <InternalSignatureID>4482</InternalSignatureID>
+            <Extension>fastq</Extension>
+            <Extension>fq</Extension>
+        </FileFormat>
+        <!-- heuristic formats, deliberately last: when several formats match, the earlier one in this list wins. -->
+            <FileFormat ID="1617" MIMEType="application/json"
+            Name="JSON Data Interchange Format" PUID="fmt/817">
+            <InternalSignatureID>21001</InternalSignatureID>
+            <InternalSignatureID>21002</InternalSignatureID>
+            <Extension>json</Extension>
+        </FileFormat>
+        <FileFormat ID="810" MIMEType="application/javascript"
+            Name="JavaScript file" PUID="x-fmt/423">
+            <InternalSignatureID>21011</InternalSignatureID>
+            <InternalSignatureID>21012</InternalSignatureID>
+            <InternalSignatureID>21013</InternalSignatureID>
+            <InternalSignatureID>21014</InternalSignatureID>
+            <InternalSignatureID>21015</InternalSignatureID>
+            <InternalSignatureID>21016</InternalSignatureID>
+            <InternalSignatureID>21017</InternalSignatureID>
+            <InternalSignatureID>21018</InternalSignatureID>
+            <Extension>js</Extension>
+        </FileFormat>
+        <FileFormat ID="316" MIMEType="text/css"
+            Name="Cascading Style Sheet" PUID="x-fmt/224">
+            <InternalSignatureID>21021</InternalSignatureID>
+            <InternalSignatureID>21022</InternalSignatureID>
+            <Extension>css</Extension>
         </FileFormat>
     </FileFormatCollection>
 </FFSignatureFile>

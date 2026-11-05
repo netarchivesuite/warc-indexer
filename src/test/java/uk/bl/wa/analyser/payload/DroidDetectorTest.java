@@ -34,7 +34,7 @@ public class DroidDetectorTest {
     public void setUp() throws Exception {
 
         //Read from resources
-        try (InputStream in = getClass().getClassLoader().getResourceAsStream("DROID_SignatureFile_V124.xml")) {
+        try (InputStream in = getClass().getClassLoader().getResourceAsStream("DROID_SignatureFile_V125_experimental.xml")) {
             dd = new DroidSignatureVerifier(in);
         }
               

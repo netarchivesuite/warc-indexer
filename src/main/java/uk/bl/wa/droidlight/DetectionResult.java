@@ -10,23 +10,19 @@ package uk.bl.wa.droidlight;
  * Example: code="fmt/471", text="Hypertext Markup Language",
  * mimeType="text/html", version="5".
  *
- * Shared by both DroidSignatureVerifier and DroidSignatureAhoCorasickVerifier -
- * pulled out to its own top-level class since both classes need to construct
- * and return arrays of this type, and having one of them own it as a nested
- * class meant the other had to reach into it via a slightly awkward
- * "DroidSignatureVerifier.DetectionResult" qualifier for no real reason - the
- * two verifier classes are peers (same detect(File)/detect(InputStream)
- * contract), not one depending on the other's internals.
- *
  * Fields are public and final (so already directly readable), but explicit
  * getters are also provided below for callers that prefer/require accessor
  * methods over direct field access.
  */
 public final class DetectionResult {
-    public final String code; // PUID, e.g. "fmt/471"
-    public final String text; // format name, e.g. "Hypertext Markup Language"
-    public final String mimeType; // e.g. "text/html" - may be null, not every FileFormat entry has one
-    public final String version; // e.g. "5" - may be null, not every FileFormat entry has one
+    /** PUID, e.g. "fmt/471". */
+    public final String code;
+    /** Format name, e.g. "Hypertext Markup Language". */
+    public final String text;
+    /** E.g. "text/html" - may be null, not every FileFormat entry has one. */
+    public final String mimeType;
+    /** E.g. "5" - may be null, not every FileFormat entry has one. */
+    public final String version;
 
     /**
      * Explicit, manually-curated overrides for which single MIME type to
@@ -35,10 +31,7 @@ public final class DetectionResult {
      * declared ordering carries no consistent meaning - it's not always "most
      * specific first" or "most modern first" - so there is no reliable
      * GENERIC rule that predicts the right choice; this is deliberately a
-     * small, explicit, extensible table (same design as
-     * FallbackFormatDetector.MIME_TYPE_OVERRIDES, for the same reason), added
-     * to as real cases surface, rather than an algorithm pretending to solve
-     * something that genuinely needs domain knowledge per case.
+     * small, explicit, extensible table.
      *
      * "application/mp4, video/mp4" -> "video/mp4" (fmt/199 MPEG-4 Media File):
      * a real production case - a downstream consumer (real DROID/nanite's own
@@ -49,16 +42,21 @@ public final class DetectionResult {
      * format in practice - "application/mp4" is the older, generic container
      * type that could in principle also cover audio-only MP4 content.
      *
-     * Package-private (not private) so FormatInfo.getPrimaryMimeType() can
-     * share this exact table rather than maintaining its own separate copy -
-     * a duplicated table would risk silently drifting out of sync the next
-     * time a case gets added to only one of the two.
+     * Package-private rather than private so tests can inspect it.
      */
     static final java.util.Map<String, String> PRIMARY_MIME_TYPE_OVERRIDES = new java.util.HashMap<>();
     static {
         PRIMARY_MIME_TYPE_OVERRIDES.put("application/mp4, video/mp4", "video/mp4");
     }
 
+    /**
+     * Creates a new DetectionResult.
+     *
+     * @param code PUID of the format, e.g. fmt/471
+     * @param text format name
+     * @param mimeType MIME type; may be null
+     * @param version format version; may be null
+     */
     public DetectionResult(String code, String text, String mimeType, String version) {
         this.code = code;
         this.text = text;
@@ -66,18 +64,38 @@ public final class DetectionResult {
         this.version = version;
     }
 
+    /**
+     * Returns the PUID of the format, e.g. fmt/471.
+     *
+     * @return PUID of the format, e.g. fmt/471
+     */
     public String getCode() {
         return code;
     }
 
+    /**
+     * Returns the format name.
+     *
+     * @return format name
+     */
     public String getText() {
         return text;
     }
 
+    /**
+     * Returns the MIME type; may be null.
+     *
+     * @return MIME type; may be null
+     */
     public String getMimeType() {
         return mimeType;
     }
 
+    /**
+     * Returns the format version; may be null.
+     *
+     * @return format version; may be null
+     */
     public String getVersion() {
         return version;
     }
@@ -96,6 +114,8 @@ public final class DetectionResult {
      * Note: this deliberately drops any version information - use
      * getMimeTypeWithVersion() when you want the full "mimetype; version=X"
      * (or comma-joined multi-value) form instead, e.g. for Solr indexing.
+      *
+      * @return primary mime type
      */
     public String getPrimaryMimeType() {
         if (mimeType == null || mimeType.isEmpty()) return null;
@@ -112,6 +132,8 @@ public final class DetectionResult {
      * already guarantees a single, unambiguous MIME type, so this just appends
      * the version suffix once. Returns just the primary MIME type (no
      * "; version=") if there's no version, or null if there's no mimeType at all.
+      *
+      * @return primary mime type with version
      */
     public String getPrimaryMimeTypeWithVersion() {
         String primary = getPrimaryMimeType();
@@ -130,28 +152,8 @@ public final class DetectionResult {
      * e.g. for a PNG result whose toString() is
      * "fmt/11  Portable Network Graphics  [image/png; version=1.0]",
      * getMimeTypeWithVersion() returns "image/png; version=1.0" on its own.
-     *
-     * BUG FIX: previously only checked "mimeType == null", not
-     * "mimeType.isEmpty()" - a real case surfaced this: FallbackFormatDetector
-     * can produce a DetectionResult with mimeType set to an EMPTY STRING (not
-     * null - see its own FormatInfo-to-DetectionResult conversion) for a real
-     * PRONOM entry that has a Version but no MimeType attribute at all (e.g.
-     * x-fmt/45 "Microsoft Word Document Template", version="97-2003", no
-     * MimeType declared). The old guard let this through, producing a
-     * malformed "; version=97-2003" with no MIME type prefix at all.
-     *
-     * BUG FIX: a real PRONOM entry can declare MULTIPLE alternate MIME types as
-     * one comma-joined attribute value (e.g. fmt/101 "Extensible Markup
-     * Language" declares MIMEType="application/xml, text/xml" - the same
-     * pattern confirmed earlier for WebP/ICO). The old code appended
-     * "; version=X" once to the whole joined string, producing something like
-     * "application/xml, text/xml; version=1.0" - genuinely ambiguous about
-     * whether the version applies to just the last part or to both, and a
-     * caller naively splitting on the first comma would get "application/xml"
-     * with no version info at all. Fixed by applying the version suffix to
-     * EACH comma-separated part individually - "application/xml; version=1.0,
-     * text/xml; version=1.0" - unambiguous, and the first segment alone is
-     * already a complete, valid "mimetype; version=X" value on its own.
+      *
+      * @return mime type with version
      */
     public String getMimeTypeWithVersion() {
         if (mimeType == null || mimeType.isEmpty()) return null;
@@ -186,7 +188,7 @@ public final class DetectionResult {
      * </ol>
      *
      * <p><b>Why this exists.</b> PRONOM declares no MIME type for a large share of the formats that do
-     * have signatures (about two thirds in signature file V124), for example AV1 Image File Format
+     * have signatures (about two thirds in the experimental signature file: 1,314 of 1,934), for example AV1 Image File Format
      * (AVIF, {@code fmt/2062}), SVG Tiny ({@code fmt/413}) and 7Zip ({@code fmt/484}). For those,
      * {@link #getPrimaryMimeTypeWithVersion()} returns {@code null}, so a Solr field filled from it was
      * left empty even though droid-light had identified the file - in one corpus all AVIF records were
