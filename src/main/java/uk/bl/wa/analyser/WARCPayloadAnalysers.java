@@ -118,7 +118,8 @@ public class WARCPayloadAnalysers {
         MediaType mt_tika = MediaType.parse(contentType);
         if (solr.getField(SolrFields.CONTENT_TYPE_DROID) != null) {            
             MediaType mt_droid = MediaType.parse((String) solr.getField(SolrFields.CONTENT_TYPE_DROID).getFirstValue());
-            if (mt_tika == null || mt_tika.equals(MediaType.OCTET_STREAM)) {
+            // mt_droid is null when content_type_droid holds a format name (no MIME type in PRONOM)
+            if (mt_droid != null && (mt_tika == null || mt_tika.equals(MediaType.OCTET_STREAM))) {
                 contentType = mt_droid.toString();
             } else if (mt_droid != null && mt_tika != null && mt_droid.getBaseType().equals(mt_tika.getBaseType()) && mt_droid.getParameters().get("version") != null) {
                 // Union of results:
