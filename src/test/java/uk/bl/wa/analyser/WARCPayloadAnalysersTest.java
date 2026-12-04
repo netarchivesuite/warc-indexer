@@ -56,6 +56,76 @@ public class WARCPayloadAnalysersTest extends TestCase {
         assertEquals("The final content type should fall back on the served content type", "video/mp4", solr.getFieldValue(SolrFields.FULL_CONTENT_TYPE));
         assertEquals("The final normalized content type should fall back on the served content type", "video", solr.getFieldValue(SolrFields.SOLR_NORMALISED_CONTENT_TYPE));
     }
+    public void testNormalisedContentTypes() {
+        WARCPayloadAnalysers ana = getWARCPayloadAnalysers();
+        String[][] cases = {
+                // content_type, expected content_type_norm, expected type
+                {"text/css; charset=UTF-8",                    "css",        "Data"},
+                {"application/javascript; charset=ISO-8859-1", "javascript", "Data"},
+                {"text/javascript",                            "javascript", "Data"},
+                {"application/x-javascript",                   "javascript", "Data"},
+                {"application/json",                           "json",       "Data"},
+                {"application/ld+json",                        "json",       "Data"},
+                {"application/xml; version=1.0",               "xml",        "Data"},
+                {"text/xml",                                   "xml",        "Data"},
+                {"application/rss+xml",                        "xml",        "Data"},
+                // Matched by earlier branches, must not become xml:
+                {"application/xhtml+xml; charset=UTF-8",       "html",       "Web Page"},
+                {"image/svg+xml",                              "image",      "Image"},
+                // Unchanged:
+                {"text/plain; charset=UTF-8",                  "text",       "Document"},
+                {"application/jsonp",                          "other",      "Other"},
+        };
+        for (String[] c : cases) {
+            SolrRecord solr = SolrRecordFactory.createFactory(null).createRecord();
+            solr.setField(SolrFields.SOLR_CONTENT_TYPE, c[0]);
+            ana.processContentType(solr, new FakeHeader("test.warc", null), 1000, false);
+            assertEquals("content_type_norm for " + c[0], c[1], solr.getFieldValue(SolrFields.SOLR_NORMALISED_CONTENT_TYPE));
+            assertEquals("type for " + c[0], c[2], solr.getFieldValue(SolrFields.SOLR_TYPE));
+        }
+    }
+
+    public void testDroidVersusTika() {
+        WARCPayloadAnalysers ana = getWARCPayloadAnalysers();
+        String[][] cases = {
+                // tika, droid, served, expected content_type_full, expected content_type_norm
+                {"text/plain; charset=UTF-8",   "text/css",             "text/css; charset=utf-8",     "text/css; charset=UTF-8",       "css"},
+                {"text/plain; charset=ISO-8859-1", "application/json",  "application/json",            "application/json; charset=ISO-8859-1", "json"},
+                {"text/plain",                  "application/javascript", "application/x-javascript",  "application/javascript",        "javascript"},
+                {"text/plain",                  "application/xml; version=1.0", "text/plain",          "application/xml; version=1.0",  "xml"},
+                // DROID's heuristic signatures match HTML fragments that start with CSS/data: trust the server's HTML
+                {"text/plain; charset=UTF-8",   "text/css",             "text/html; charset=UTF-8",    "text/html; charset=UTF-8",      "html"},
+                {"text/plain",                  "application/json",     "text/html; charset=\"utf-8\"", "text/html; charset=utf-8",     "html"},
+                // JavaScript often carries CSS/JSON in strings: if the server says JavaScript, it is JavaScript
+                {"text/plain; charset=ISO-8859-1", "text/css",          "text/javascript; charset=utf-8", "application/javascript; charset=ISO-8859-1", "javascript"},
+                {"text/plain",                  "application/json",     "application/x-javascript",    "application/javascript",        "javascript"},
+                // ... but CSS served as JSON stays CSS
+                {"text/plain",                  "text/css",             "application/json; charset=UTF-8", "text/css",                  "css"},
+                // A DROID format name without MIME type is ignored
+                {"text/plain",                  "AV1 Image File Format", "text/plain",                 "text/plain",                    "text"},
+                // Tika's specific type wins when DROID and the server disagree
+                {"text/html; charset=UTF-8",    "text/css",             "text/html",                   "text/html; charset=UTF-8",      "html"},
+                {"application/javascript; charset=ISO-8859-1", "text/css", "application/javascript", "application/javascript; charset=ISO-8859-1", "javascript"},
+                {"application/javascript",      "application/json",     "application/x-javascript",    "application/javascript",        "javascript"},
+                {"image/jpeg",                  "text/css",             "image/jpeg",                  "image/jpeg",                    "image"},
+                // DROID and the server agree on CSS/JSON/JavaScript: they win over Tika (e.g. Tika misled by a .js URL)
+                {"application/javascript; charset=ISO-8859-1", "text/css", "text/css;charset=UTF-8",  "text/css; charset=ISO-8859-1",  "css"},
+                {"application/javascript",      "application/json",     "application/json; charset=UTF-8", "application/json",          "json"},
+                {"text/html",                   "application/javascript", "text/javascript; charset=utf-8", "application/javascript",   "javascript"},
+                {"application/xml",             "application/json",     "application/ld+json",         "application/json",              "json"},
+        };
+        for (String[] c : cases) {
+            SolrRecord solr = SolrRecordFactory.createFactory(null).createRecord();
+            solr.setField(SolrFields.SOLR_CONTENT_TYPE, c[0]);
+            solr.setField(SolrFields.CONTENT_TYPE_DROID, c[1]);
+            solr.setField(SolrFields.CONTENT_TYPE_SERVED, c[2]);
+            ana.processContentType(solr, new FakeHeader("test.warc", null), 1000, false);
+            String what = "tika=" + c[0] + ", droid=" + c[1] + ", served=" + c[2];
+            assertEquals("content_type_full for " + what, c[3], solr.getFieldValue(SolrFields.FULL_CONTENT_TYPE));
+            assertEquals("content_type_norm for " + what, c[4], solr.getFieldValue(SolrFields.SOLR_NORMALISED_CONTENT_TYPE));
+        }
+    }
+
     private WARCPayloadAnalysers getWARCPayloadAnalysers() {
         Config conf = ConfigFactory.parseURL(
                 Thread.currentThread().getContextClassLoader().getResource("reference.conf"));

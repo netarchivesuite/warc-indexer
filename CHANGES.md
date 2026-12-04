@@ -19,6 +19,17 @@ Unreleased
 - Add SearchShortcutsTest; update README/SIGNATURE_DESIGN
   
 
+### Content types: new `content_type_norm` values
+
+- **Four new values in `content_type_norm`:** `css`, `javascript`, `json` and `xml` (also RSS, Atom and other
+  `+xml` types). The `type` field is `Data` for all four. Until now these records were `other`/`Other`, or
+  `text`/`Document` when Tika only found plain text. Existing indexes keep the old values until they are
+  re-indexed. As before, the extracted text of CSS and JavaScript is not indexed.
+- **DROID now overrules Tika in two more cases:** when Tika only detects `text/plain` (as it already did for
+  `application/octet-stream`), and for CSS, JSON and JavaScript when DROID and the server's `Content-Type` agree.
+  If the server says HTML or JavaScript where DROID found CSS or JSON, the server's type is kept, because those
+  pages often contain CSS or JSON inside them.
+
 ### OCR disabled
 
 - **Tika no longer runs OCR.** Until now, Tika ran OCR on images and PDFs whenever the `tesseract` binary was

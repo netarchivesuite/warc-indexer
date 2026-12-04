@@ -5,6 +5,8 @@ package uk.bl.wa.analyser;
 
 import java.io.InputStream;
 import java.util.List;
+import java.util.Locale;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -99,6 +101,36 @@ public class WARCPayloadAnalysers {
 
     }
 
+    /** Types that DROID-light finds with heuristic text signatures (not PRONOM's own). */
+    private static final Set<MediaType> HEURISTIC_DROID_TYPES = Set.of(
+            MediaType.text("css"), MediaType.application("json"), MediaType.application("javascript"));
+
+    /** JavaScript MIME types used by servers, all meaning the same as application/javascript. */
+    private static final Set<String> JAVASCRIPT_TYPES = Set.of(
+            "application/javascript", "text/javascript", "application/x-javascript",
+            "application/ecmascript", "text/ecmascript");
+
+    /**
+     * @return true if the served Content-Type is the same CSS, JSON or JavaScript type as DROID's, allowing for the
+     *         usual aliases (e.g. text/javascript) and +json types (e.g. application/ld+json).
+     */
+    static boolean sameHeuristicType(MediaType droid, String served) {
+        if (served == null) {
+            return false;
+        }
+        String s = served.trim().toLowerCase(Locale.ROOT).replaceAll("\\s*;.*$", "");
+        switch (droid.getBaseType().toString()) {
+            case "text/css":
+                return s.equals("text/css");
+            case "application/json":
+                return s.equals("application/json") || s.equals("text/json") || (s.startsWith("application/") && s.endsWith("+json"));
+            case "application/javascript":
+                return JAVASCRIPT_TYPES.contains(s);
+            default:
+                return false;
+        }
+    }
+
     /**
      * 
      * @param solr
@@ -121,6 +153,32 @@ public class WARCPayloadAnalysers {
             // mt_droid is null when content_type_droid holds a format name (no MIME type in PRONOM)
             if (mt_droid != null && (mt_tika == null || mt_tika.equals(MediaType.OCTET_STREAM))) {
                 contentType = mt_droid.toString();
+            } else if (mt_droid != null && mt_tika != null && mt_tika.getBaseType().equals(MediaType.TEXT_PLAIN)) {
+                // Tika only knows that it is text, DROID is more specific. But DROID's heuristic CSS/JSON/JavaScript
+                // signatures also match HTML fragments that start with CSS or data and have no <html> tag.
+                // If the server says HTML for those, the server is right.
+                String served = (String) solr.getFieldValue(SolrFields.CONTENT_TYPE_SERVED);
+                if (HEURISTIC_DROID_TYPES.contains(mt_droid.getBaseType())
+                        && served != null && served.trim().toLowerCase(Locale.ROOT).startsWith("text/html")) {
+                    MediaType mt_served = MediaType.parse(served.trim());
+                    contentType = mt_served != null ? mt_served.toString() : "text/html";
+                } else if ((mt_droid.getBaseType().equals(MediaType.text("css")) || mt_droid.getBaseType().equals(MediaType.application("json")))
+                        && sameHeuristicType(MediaType.application("javascript"), served)) {
+                    // JavaScript often carries CSS or JSON inside strings (e.g. MediaWiki's mw.loader.implement),
+                    // so if the server says JavaScript, it is JavaScript
+                    String charset = mt_tika.getParameters().get("charset");
+                    MediaType js = MediaType.application("javascript");
+                    contentType = (charset == null ? js : new MediaType(js, "charset", charset)).toString();
+                } else {
+                    // Keep Tika's charset, if any
+                    String charset = mt_tika.getParameters().get("charset");
+                    contentType = (charset == null ? mt_droid : new MediaType(mt_droid, "charset", charset)).toString();
+                }
+            } else if (mt_droid != null && mt_tika != null && HEURISTIC_DROID_TYPES.contains(mt_droid.getBaseType())
+                    && sameHeuristicType(mt_droid, (String) solr.getFieldValue(SolrFields.CONTENT_TYPE_SERVED))) {
+                // DROID and the server agree on CSS/JSON/JavaScript: that wins over Tika, which can be misled by the URL
+                String charset = mt_tika.getParameters().get("charset");
+                contentType = (charset == null ? mt_droid : new MediaType(mt_droid, "charset", charset)).toString();
             } else if (mt_droid != null && mt_tika != null && mt_droid.getBaseType().equals(mt_tika.getBaseType()) && mt_droid.getParameters().get("version") != null) {
                 // Union of results:
                 mt_tika = new MediaType(mt_tika, mt_droid.getParameters());
@@ -190,6 +248,18 @@ public class WARCPayloadAnalysers {
                     || contentType.matches("^application/vnd.ms-powerpoint\\..*macroenabled.*$")) { // NEW: .pptm
                 solr.setField(SolrFields.SOLR_NORMALISED_CONTENT_TYPE, "powerpoint");
                 solr.setField(SolrFields.SOLR_TYPE, "Presentation");
+            } else if (contentType.matches("^text/css(;.*)?$")) {
+                solr.setField(SolrFields.SOLR_NORMALISED_CONTENT_TYPE, "css");
+                solr.setField(SolrFields.SOLR_TYPE, "Data");
+            } else if (contentType.matches("^(application|text)/(x-)?(javascript|ecmascript)(;.*)?$")) {
+                solr.setField(SolrFields.SOLR_NORMALISED_CONTENT_TYPE, "javascript");
+                solr.setField(SolrFields.SOLR_TYPE, "Data");
+            } else if (contentType.matches("^(application|text)/([^;]+\\+)?json(;.*)?$")) { // also e.g. ld+json, manifest+json
+                solr.setField(SolrFields.SOLR_NORMALISED_CONTENT_TYPE, "json");
+                solr.setField(SolrFields.SOLR_TYPE, "Data");
+            } else if (contentType.matches("^(application|text)/([^;]+\\+)?xml(;.*)?$")) { // also e.g. rss+xml, atom+xml. XHTML and SVG are matched above
+                solr.setField(SolrFields.SOLR_NORMALISED_CONTENT_TYPE, "xml");
+                solr.setField(SolrFields.SOLR_TYPE, "Data");
             } else if (contentType.matches("^text/plain.*$")) {
                 solr.setField(SolrFields.SOLR_NORMALISED_CONTENT_TYPE, "text");
                 solr.setField(SolrFields.SOLR_TYPE, "Document");
