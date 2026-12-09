@@ -1,10 +1,12 @@
 package uk.bl.wa.util;
 
 import java.io.BufferedInputStream;
+import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.zip.GZIPInputStream;
+import java.util.zip.ZipException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -372,44 +374,20 @@ public class InputStreamUtils {
      * Note: Closing the returned stream will automatically close input.
      * @param input the input stream that might be decompressed.
      * @param compressionHint if present, this will be used for selecting the compression scheme.
-     *       Usable values are 'GZip' and 'Br'. Not case-sensitive.
+     *       Usable values are 'GZip', 'x-gzip' and 'Br'. Not case-sensitive.
      */
     public static InputStream maybeDecompress(InputStream input, String compressionHint) throws IOException {
         final String hint = compressionHint == null ? null : compressionHint.toLowerCase().trim();
         if (hint == null) { // Auto-guess
             // Detecting Brotli is hard: https://stackoverflow.com/questions/39008957/is-there-a-way-to-check-if-a-buffer-is-in-brotli-compressed-format
-            final BufferedInputStream buffer = new BufferedInputStream(input) {
-                @Override
-                public void close() throws IOException {
-                    super.close();
-                    input.close();
-                }
-            };
-            buffer.mark(1024);
-            if (ArchiveUtils.isGzipped(buffer)) {
-                log.debug("GZIP stream auto detected");
-                buffer.reset();
-                return new GZIPInputStream(buffer) {
-                    @Override
-                    public void close() throws IOException {
-                        super.close();
-                        buffer.close();
-                    }
-                };
-            }
-            buffer.reset();
-            return buffer;
+            return tolerantGunzip(input, null);
         }
 
         switch (hint) {
             case "": return input;
-            case "gzip": return new GZIPInputStream(input) {
-                @Override
-                public void close() throws IOException {
-                    super.close();
-                    input.close();
-                }
-            };
+            case "gzip":
+            case "x-gzip": // Legacy alias for gzip, RFC 9110 section 8.4.1.3
+                return tolerantGunzip(input, hint);
             case "br": return new org.brotli.dec.BrotliInputStream(input) {
                 @Override
                 public void close() throws IOException {
@@ -418,12 +396,83 @@ public class InputStreamUtils {
                 }
             };
             default: {
-                log.warn("Unsupported compression hint '" + compressionHint + "'. Returning stream as-is");
+                log.debug("Unsupported compression hint '" + compressionHint + "'. Returning stream as-is");
                 return input;
             }
         }
     }
     
+    /**
+     * Decompresses input if it starts with the GZIP magic bytes, else returns the content unchanged.
+     * Web archives hold many truncated records, and servers may send {@code Content-Encoding: gzip} or
+     * {@code x-gzip} for content that is not compressed. Neither must make the record fail: for truncated or
+     * corrupt GZIP data, the content decompressed before the error is returned.
+     * Note: Closing the returned stream will automatically close input.
+     * @param input the input stream that might be decompressed.
+     * @param hint the Content-Encoding, or null if the GZIP compression is auto-detected. Used for log messages.
+     */
+    private static InputStream tolerantGunzip(final InputStream input, String hint) throws IOException {
+        final BufferedInputStream buffer = new BufferedInputStream(input) {
+            @Override
+            public void close() throws IOException {
+                super.close();
+                input.close();
+            }
+        };
+        buffer.mark(1024);
+        boolean gzipped = ArchiveUtils.isGzipped(buffer);
+        buffer.reset();
+        if (!gzipped) {
+            if (hint != null) {
+                log.debug("Content-Encoding '" + hint + "' but the content is not GZIP. Returning stream as-is");
+            }
+            return buffer;
+        }
+        log.debug(hint == null ? "GZIP stream auto detected" : "GZIP stream with Content-Encoding '" + hint + "'");
+        try {
+            return new TolerantGZIPInputStream(buffer);
+        } catch (EOFException | ZipException e) {
+            log.debug("Unable to read GZIP header (" + e.getMessage() + "). Returning stream as-is");
+            buffer.reset();
+            return buffer;
+        }
+    }
+
+    /**
+     * GZIPInputStream that ends the stream instead of throwing an exception if the GZIP data is truncated or corrupt.
+     * The content decompressed before the error is kept.
+     */
+    private static class TolerantGZIPInputStream extends GZIPInputStream {
+        private final InputStream source;
+        private boolean failed = false;
+
+        TolerantGZIPInputStream(InputStream source) throws IOException {
+            super(source);
+            this.source = source;
+        }
+
+        @Override
+        public int read(byte[] buf, int off, int len) throws IOException {
+            if (failed) {
+                return -1;
+            }
+            try {
+                return super.read(buf, off, len);
+            } catch (EOFException | ZipException e) {
+                failed = true;
+                log.debug("Truncated or corrupt GZIP content (" + e.getMessage() +
+                          "). Keeping the content decompressed so far");
+                return -1;
+            }
+        }
+
+        @Override
+        public void close() throws IOException {
+            super.close();
+            source.close();
+        }
+    }
+
     /**
      * Returns true if the stream is null, or genuinely has no bytes to read.
      * Uses mark()/reset() to check without consuming any content - the stream

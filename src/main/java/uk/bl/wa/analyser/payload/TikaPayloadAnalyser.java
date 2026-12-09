@@ -30,6 +30,7 @@ import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.apache.tika.Tika;
+import org.apache.tika.exception.WriteLimitReachedException;
 import org.apache.tika.extractor.EmbeddedDocumentExtractor;
 import org.apache.tika.extractor.ParsingEmbeddedDocumentExtractor;
 import org.apache.tika.io.TikaInputStream;
@@ -45,6 +46,7 @@ import org.apache.tika.sax.BodyContentHandler;
 import org.apache.tika.sax.WriteOutContentHandler;
 import org.archive.io.ArchiveRecordHeader;
 import org.xml.sax.ContentHandler;
+import org.xml.sax.SAXParseException;
 
 import com.typesafe.config.Config;
 
@@ -576,8 +578,17 @@ mime_exclude = x-tar,x-gzip,bz,lz,compress,zip,javascript,css,octet-stream,image
                 addExceptionMetadata(metadata, i);
             } catch( Exception e ) {
                 this.complete = false;
-                log.error( "ParseRunner.run() Exception: " + ExceptionUtils.getRootCauseMessage(e) +
-                           " for URL " + metadata.get(TikaCoreProperties.RESOURCE_NAME_KEY) + " in " + source);
+                String message = "ParseRunner.run() Exception: " + ExceptionUtils.getRootCauseMessage(e) +
+                           " for URL " + metadata.get(TikaCoreProperties.RESOURCE_NAME_KEY) + " in " + source;
+                if (WriteLimitReachedException.isWriteLimitReached(e)) {
+                    // Expected for long documents: the text up to max_text_length is kept
+                    log.debug(message);
+                } else if (ExceptionUtils.indexOfType(e, SAXParseException.class) != -1) {
+                    // Malformed XML is common on the web, e.g. HTML entities such as &nbsp; in WordPress oEmbed responses
+                    log.debug(message);
+                } else {
+                    log.error(message);
+                }
                 addExceptionMetadata(metadata, e);
             } finally {
             }

@@ -45,6 +45,14 @@ Unreleased
   regenerate the files with `mvn test -Dtest=WARCIndexerGoldenFileTest -Dupdate.golden=true` and commit them with
   the change. Image analysis is off in the default configuration, so image fields (PDQ, pHash) are not covered yet.
 
+### Fixes
+
+- **Files sent with `Content-Encoding: x-gzip` are now decompressed.** Old Apache servers sent compressed files
+  such as `.pdf.gz` and `.ps.gz` this way. These records are now identified as the file inside (PDF, PostScript, ...)
+  and its text is extracted into `content`. Before, they were indexed as gzip files with no extracted text.
+- **Truncated or corrupt gzip content no longer fails the record.** The part that can be decompressed is identified
+  and its text extracted. This is common in old crawls with a size limit per record.
+
 
 
 3.5.3

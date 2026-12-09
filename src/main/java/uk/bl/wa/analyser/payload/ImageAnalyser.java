@@ -86,6 +86,10 @@ public class ImageAnalyser extends AbstractPayloadAnalyser {
 
     @Override
     public boolean shouldProcess(String mime) {
+        // SVG is vector XML: ImageIO has no reader for it, and Tika extracts its text
+        if (mime.startsWith("image/svg+xml")) {
+            return false;
+        }
         if (mime.startsWith("image")) {
             if (this.extractImageFeatures) {
                 return true;

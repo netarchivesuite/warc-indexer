@@ -533,6 +533,13 @@
            <version>${twelvemonkeys.version}</version>
            <scope>runtime</scope>
        </dependency>
+        <!-- JPEG reader: also reads JPEGs the JDK reader rejects, e.g. "JFIF not permitted in stream metadata". -->
+        <dependency>
+           <groupId>com.twelvemonkeys.imageio</groupId>
+           <artifactId>imageio-jpeg</artifactId>
+           <version>${twelvemonkeys.version}</version>
+           <scope>runtime</scope>
+       </dependency>
         
         
       <!-- Source: https://mvnrepository.com/artifact/org.jwat/jwat-common -->

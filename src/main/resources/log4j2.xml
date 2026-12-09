@@ -13,9 +13,9 @@
     <Loggers>
         <!--  Reduce logging from Apache code, e.g. PDFBox  -->
         <Logger name="org.apache" level="WARN"/>
-
-        <!-- Specifically  uk.gov.nationalarchives.droid.core.signature.droid6.InternalSignature -->
-        <Logger name="uk.gov.nationalarchives.droid" level="ERROR"/>
+        <!-- PDFBox warns about every missing font glyph mapping or font fallback. Real parse failures are still logged as ERROR -->
+        <Logger name="org.apache.pdfbox" level="ERROR"/>
+        <Logger name="org.apache.fontbox" level="ERROR"/>
 
         <Logger name="uk.bl.wap" level="INFO"/>
         <Logger name="uk.bl.wa" level="INFO"/>
