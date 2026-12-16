@@ -2,6 +2,10 @@
 
 Unreleased
 
+
+3.5.3
+-----
+
 ### Performance
 
 - **DROID-light no longer allocates 20 MB per record.** The buffer now starts at 64 KB and grows as needed up to the same 20 MB limit, so payloads of 20 MB
@@ -54,9 +58,6 @@ Unreleased
   and its text extracted. This is common in old crawls with a size limit per record.
 
 
-
-3.5.3
------
 
 ### Language detection: replaced CarrotSearch langid-java with Apache Tika (OpenNLP)
 
